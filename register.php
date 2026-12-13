@@ -1,5 +1,5 @@
 <?php
-// register.php - Halaman registrasi akun baru untuk calon member DocHelp
+// register.php - Guest registration page
 $pageTitle = 'Register';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -21,7 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
-    // 1. Validasi Username: wajib diisi, hanya huruf (letters only), dan harus unik
     if (empty($username)) {
         $errors[] = "Username is required.";
     } elseif (!preg_match('/^[a-zA-Z]+$/', $username)) {
@@ -36,7 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
     }
 
-    // 2. Validasi Email: wajib diisi, format valid, harus @gmail.com, dan unik
     if (empty($email)) {
         $errors[] = "Email is required.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($email), '@gmail.com')) {
@@ -51,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
     }
 
-    // 3. Validasi Phone Number: wajib diisi, hanya angka, panjang 10 - 13 digit
     if (empty($phone)) {
         $errors[] = "Phone number is required.";
     } elseif (!ctype_digit($phone)) {
@@ -60,19 +57,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Phone number must be between 10 and 13 digits.";
     }
 
-    // 4. Validasi Password: wajib diisi, minimal 8 karakter
     if (empty($password)) {
         $errors[] = "Password is required.";
     } elseif (strlen($password) < 8) {
         $errors[] = "Password must be at least 8 characters long.";
     }
 
-    // 5. Validasi Confirm Password: harus sama dengan Password
     if ($password !== $confirm_password) {
         $errors[] = "Confirm Password must match the Password.";
     }
 
-    // Simpan ke database dengan salted bcrypt hash jika semua validasi lolos
     if (empty($errors)) {
         $hashed_password = password_hash($password, PASSWORD_BCRYPT);
         $role = 'Member';
@@ -109,7 +103,7 @@ require_once __DIR__ . '/includes/header.php';
   <form method="POST" action="register.php" novalidate>
     <div class="form-group">
       <label for="username" class="form-label">Username</label>
-      <input type="text" id="username" name="username" class="form-control" value="<?php echo htmlspecialchars($username); ?>" placeholder="Letters only (e.g. devon)" required>
+      <input type="text" id="username" name="username" class="form-control" value="<?php echo htmlspecialchars($username); ?>" required>
     </div>
 
     <div class="form-group">
@@ -124,23 +118,12 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="form-group">
       <label for="password" class="form-label">Password</label>
-      <div class="password-wrapper">
-        <input type="password" id="password" name="password" class="form-control" minlength="8" required>
-        <button type="button" class="password-toggle" data-target="password" aria-label="Show or hide password">Show</button>
-      </div>
-      <div id="passwordStrength" class="password-strength" hidden>
-        <div class="password-strength-bar"><span id="passwordStrengthFill"></span></div>
-        <small id="passwordStrengthText" class="password-hint"></small>
-      </div>
+      <input type="password" id="password" name="password" class="form-control" minlength="8" required>
     </div>
 
     <div class="form-group">
       <label for="confirm_password" class="form-label">Confirm Password</label>
-      <div class="password-wrapper">
-        <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="8" required>
-        <button type="button" class="password-toggle" data-target="confirm_password" aria-label="Show or hide confirm password">Show</button>
-      </div>
-      <small id="passwordMatchHint" class="password-hint"></small>
+      <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="8" required>
     </div>
 
     <button type="submit" class="btn btn-primary">Register</button>

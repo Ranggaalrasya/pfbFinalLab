@@ -1,5 +1,5 @@
 <?php
-// dashboard.php - Dashboard pasien untuk melihat riwayat janji temu dan status pembayaran
+// dashboard.php - Patient Dashboard page
 $pageTitle = 'Patient Dashboard';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -22,54 +22,15 @@ $stmt->bind_param("i", $memberId);
 $stmt->execute();
 $result = $stmt->get_result();
 
-$appointments = [];
-$summary = [
-    'total' => 0,
-    'waiting' => 0,
-    'unpaid_or_pending' => 0
-];
-
-if ($result) {
-    while ($row = $result->fetch_assoc()) {
-        $appointments[] = $row;
-        $summary['total']++;
-        if (strtolower($row['consultation_status']) === 'waiting') {
-            $summary['waiting']++;
-        }
-        $pStatus = strtolower($row['payment_status'] ?? '');
-        if ($pStatus === '' || $pStatus === 'pending' || $pStatus === 'rejected') {
-            $summary['unpaid_or_pending']++;
-        }
-    }
-}
-$stmt->close();
-
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <h1 class="page-title">Patient Dashboard</h1>
 
 <?php if (isset($_GET['msg']) && $_GET['msg'] === 'payment_submitted'): ?>
-  <div class="alert alert-success">Payment info submitted successfully! Our admin will review and verify your payment proof shortly.</div>
+  <div class="alert alert-success">Payment info submitted successfully! Our admin will review your payment proof shortly.</div>
 <?php endif; ?>
 
-<!-- Ringkasan status janji temu member -->
-<div class="stats-row">
-  <div class="stat-card">
-    <span class="stat-card-label">Total Appointments</span>
-    <span class="stat-card-value"><?php echo $summary['total']; ?></span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-card-label">Active / Waiting</span>
-    <span class="stat-card-value stat-value-warning"><?php echo $summary['waiting']; ?></span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-card-label">Pending / Unpaid</span>
-    <span class="stat-card-value stat-value-primary"><?php echo $summary['unpaid_or_pending']; ?></span>
-  </div>
-</div>
-
-<!-- Tabel daftar janji temu pasien -->
 <div class="table-container">
   <table class="custom-table">
     <thead>
@@ -83,14 +44,14 @@ require_once __DIR__ . '/includes/header.php';
       </tr>
     </thead>
     <tbody>
-      <?php if (!empty($appointments)): ?>
-        <?php foreach ($appointments as $row): ?>
+      <?php if ($result && $result->num_rows > 0): ?>
+        <?php while ($row = $result->fetch_assoc()): ?>
           <?php
             $payStatus = !empty($row['payment_status']) ? htmlspecialchars($row['payment_status']) : 'Not Paid';
             $badgeClass = 'badge-' . strtolower(str_replace(' ', '', $payStatus));
           ?>
           <tr>
-            <td><strong><?php echo htmlspecialchars($row['doctor_name']); ?></strong></td>
+            <td><?php echo htmlspecialchars($row['doctor_name']); ?></td>
             <td><?php echo htmlspecialchars($row['appointment_date']); ?></td>
             <td><?php echo date('H:i', strtotime($row['time_slot'])); ?></td>
             <td>
@@ -109,7 +70,7 @@ require_once __DIR__ . '/includes/header.php';
               </a>
             </td>
           </tr>
-        <?php endforeach; ?>
+        <?php endwhile; ?>
       <?php else: ?>
         <tr>
           <td colspan="6" style="text-align: center; padding: 24px;">
@@ -121,4 +82,7 @@ require_once __DIR__ . '/includes/header.php';
   </table>
 </div>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php
+$stmt->close();
+require_once __DIR__ . '/includes/footer.php';
+?>

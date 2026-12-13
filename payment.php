@@ -138,12 +138,9 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="form-group">
       <label for="transfer_amount" class="form-label">Transfer Amount</label>
-      <div class="input-with-action">
-        <input type="text" id="transfer_amount" name="transfer_amount" class="form-control"
-               placeholder="<?php echo intval($grandTotal); ?>"
-               value="<?php echo htmlspecialchars((string)$amountInputValue); ?>" required>
-        <button type="button" id="fillGrandTotalBtn" class="btn btn-outline btn-sm" data-grand-total="<?php echo intval($grandTotal); ?>">Use Grand Total</button>
-      </div>
+      <input type="text" id="transfer_amount" name="transfer_amount" class="form-control"
+             placeholder="<?php echo intval($grandTotal); ?>"
+             value="<?php echo htmlspecialchars((string)$amountInputValue); ?>" required>
     </div>
 
     <div class="form-group">

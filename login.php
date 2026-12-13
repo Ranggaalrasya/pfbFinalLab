@@ -1,5 +1,5 @@
 <?php
-// login.php - Halaman login user (Member dan Admin)
+// login.php - User login page (Member and Admin)
 $pageTitle = 'Login';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_email'] = $user['email'];
                 $_SESSION['user_role'] = $user['role'];
 
-                // Cookie Remember Me berlaku 1 minggu (7 hari)
+                // Remember Me cookie valid for 1 week (7 days)
                 if ($remember) {
                     setcookie('dochelp_user_id', (string)$user['id'], time() + (7 * 24 * 60 * 60), "/");
                 }
@@ -86,10 +86,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="form-group">
       <label for="password" class="form-label">Password</label>
-      <div class="password-wrapper">
-        <input type="password" id="password" name="password" class="form-control" required>
-        <button type="button" class="password-toggle" data-target="password" aria-label="Show or hide password">Show</button>
-      </div>
+      <input type="password" id="password" name="password" class="form-control" required>
     </div>
 
     <div class="form-group form-check">

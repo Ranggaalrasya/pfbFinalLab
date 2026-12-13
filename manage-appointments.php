@@ -1,5 +1,5 @@
 <?php
-// manage-appointments.php - Panel admin untuk melihat dan mengubah status janji temu pasien
+// manage-appointments.php - Admin Appointment List page
 $pageTitle = 'Manage Appointments';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -58,19 +58,6 @@ $sql = "SELECT a.id, a.appointment_date, a.time_slot, a.status,
         ORDER BY a.appointment_date DESC, a.time_slot DESC";
 $appointmentsList = $conn->query($sql);
 
-$appointments = [];
-$counts = ['total' => 0, 'waiting' => 0, 'completed' => 0, 'canceled' => 0];
-if ($appointmentsList) {
-    while ($row = $appointmentsList->fetch_assoc()) {
-        $appointments[] = $row;
-        $counts['total']++;
-        $stKey = strtolower($row['status']);
-        if (isset($counts[$stKey])) {
-            $counts[$stKey]++;
-        }
-    }
-}
-
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -90,27 +77,6 @@ require_once __DIR__ . '/includes/header.php';
   <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 
-<!-- Ringkasan status seluruh appointment -->
-<div class="stats-row">
-  <div class="stat-card">
-    <span class="stat-card-label">Total Appointments</span>
-    <span class="stat-card-value"><?php echo $counts['total']; ?></span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-card-label">Waiting</span>
-    <span class="stat-card-value stat-value-warning"><?php echo $counts['waiting']; ?></span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-card-label">Completed</span>
-    <span class="stat-card-value stat-value-success"><?php echo $counts['completed']; ?></span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-card-label">Canceled</span>
-    <span class="stat-card-value stat-value-danger"><?php echo $counts['canceled']; ?></span>
-  </div>
-</div>
-
-<!-- Tabel appointment -->
 <div class="table-container">
   <table class="custom-table">
     <thead>
@@ -125,8 +91,8 @@ require_once __DIR__ . '/includes/header.php';
       </tr>
     </thead>
     <tbody>
-      <?php if (!empty($appointments)): ?>
-        <?php foreach ($appointments as $row): ?>
+      <?php if ($appointmentsList && $appointmentsList->num_rows > 0): ?>
+        <?php while ($row = $appointmentsList->fetch_assoc()): ?>
           <tr>
             <td><?php echo $row['id']; ?></td>
             <td><?php echo htmlspecialchars($row['patient_name']); ?></td>
@@ -152,7 +118,7 @@ require_once __DIR__ . '/includes/header.php';
               </form>
             </td>
           </tr>
-        <?php endforeach; ?>
+        <?php endwhile; ?>
       <?php else: ?>
         <tr>
           <td colspan="7" style="text-align: center; padding: 20px;">No appointments booked yet.</td>

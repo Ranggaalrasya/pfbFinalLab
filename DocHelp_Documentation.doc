@@ -1,18 +1,17 @@
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
+      xmlns:v="urn:schemas-microsoft-com:vml">
 <head>
   <meta charset="UTF-8">
   <title>DocHelp - Project Documentation (COSC6050)</title>
   <style>
-    body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #1e293b; margin: 36px; }
+    body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #1f2937; margin: 36px; }
     h1 { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 6px; }
-    h2 { color: #0f172a; margin-top: 22px; }
-    h3 { color: #1e40af; margin-top: 14px; }
+    h2 { color: #111827; margin-top: 22px; }
     table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 10.5pt; }
-    th { background-color: #e2e8f0; color: #0f172a; }
-    code { background: #f1f5f9; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }
+    th { background-color: #e5e7eb; color: #111827; }
+    code { background: #f3f4f6; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }
     ul { margin: 8px 0 16px 20px; }
   </style>
 </head>
@@ -22,7 +21,7 @@
      <strong>Technology Stack:</strong> Pure PHP 8.2.12 (XAMPP), MySQLi, MySQL / MariaDB, HTML5, CSS3, Vanilla JavaScript</p>
 
   <h2>1. Project Overview &amp; Role Matrix</h2>
-  <p>DocHelp is an all-in-one online doctor appointment booking platform supporting three user roles: <strong>Guest</strong>, <strong>Member</strong>, and <strong>Admin</strong>. All Create, Read, Update, and Delete (CRUD) operations are handled via HTTP requests (<code>GET</code> and <code>POST</code>) with prepared SQL statements and Post-Redirect-Get (PRG) flow.</p>
+  <p>DocHelp is an online doctor appointment booking platform supporting three user roles: <strong>Guest</strong>, <strong>Member</strong>, and <strong>Admin</strong>. All Create, Read, Update, and Delete (CRUD) operations are handled via HTTP requests (<code>GET</code> and <code>POST</code>) with prepared SQL statements and Post-Redirect-Get (PRG) flow.</p>
 
   <table>
     <tr>
@@ -67,25 +66,19 @@
     </tr>
   </table>
 
-  <h2>3. Reference Links of Additional Files &amp; External Assets</h2>
+  <h2>3. Reference Links of Additional Files</h2>
   <ul>
     <li><strong>Sample Payment Receipt Image:</strong> <code>uploads/sample_receipt.jpg</code> (local sample receipt image stored in <code>uploads/</code> for seeded payment #2 in <code>manage-payments.php</code>).</li>
-    <li><strong>Web Typography (Google Fonts &ndash; Plus Jakarta Sans):</strong> <a href="https://fonts.google.com/specimen/Plus+Jakarta+Sans">https://fonts.google.com/specimen/Plus+Jakarta+Sans</a> (loaded in <code>includes/header.php</code> with system-ui fallback).</li>
-    <li><strong>Inline Vector Icon (SVG):</strong> Custom medical-cross brand icon authored directly inline in <code>includes/header.php</code> (no external image file required).</li>
     <li><strong>Database SQL File:</strong> <code>dochelp.sql</code> (contains full <code>CREATE TABLE</code> schema and <code>INSERT</code> seed statements).</li>
   </ul>
 
-  <h2>4. Hidden Creativities &amp; Bonus Style Points Implemented</h2>
+  <h2>4. Practical UX &amp; Implementation Highlights</h2>
   <ul>
-    <li><strong>Dark / Light Mode Toggle with Persistence:</strong> Implemented via CSS custom properties (<code>[data-theme="dark"]</code> in <code>style.css</code>), navbar toggle button in <code>includes/header.php</code>, and <code>localStorage</code> persistence with anti-FOUC initialization before first paint.</li>
-    <li><strong>Sticky Glassmorphic Navbar &amp; Brand Iconography:</strong> Sticky translucent navigation header with active route highlighting and inline medical-cross SVG icon.</li>
-    <li><strong>Live Database Statistics &amp; Summary Cards:</strong> Dynamic counts queried directly from MySQL on the Home hero banner (<code>index.php</code>), Patient Dashboard (<code>dashboard.php</code>), Manage Appointments (<code>manage-appointments.php</code>), and Manage Payments (<code>manage-payments.php</code>).</li>
-    <li><strong>Payment Proof Lightbox Modal:</strong> Clicking any receipt thumbnail in <code>manage-payments.php</code> opens an interactive lightbox modal (<code>#lightboxModal</code>) with full-image link and keyboard <code>Esc</code> support.</li>
-    <li><strong>Custom Delete Confirmation Modal:</strong> Styled confirmation modal (<code>#confirmModal</code>) replacing native browser alerts across all admin delete actions.</li>
-    <li><strong>Real-Time Password Strength Meter &amp; Visibility Toggle:</strong> Non-blocking password strength indicator and live password-match hint on <code>register.php</code>, plus Show/Hide password toggles on <code>login.php</code> and <code>register.php</code>.</li>
-    <li><strong>Instant Payment Proof Preview &amp; Grand Total Quick-Fill:</strong> Client-side <code>FileReader</code> preview before upload and a one-click <em>Use Grand Total</em> helper button on <code>payment.php</code>.</li>
-    <li><strong>Today's Shift Highlight:</strong> Automatically highlights today's weekday row with a <code>Today</code> badge on <code>doctor-profile.php</code>.</li>
-    <li><strong>Animated Dismissible Alerts:</strong> Slide-in success and validation error banners equipped with a dismiss (<code>&times;</code>) button via <code>script.js</code>.</li>
+    <li><strong>Instant Payment Proof Image Preview:</strong> Client-side <code>FileReader</code> preview on <code>payment.php</code> immediately shows the selected <code>.jpg</code>/<code>.png</code> proof image before uploading.</li>
+    <li><strong>Clickable Full-Size Payment Proof:</strong> Admin can inspect receipt thumbnails in <code>manage-payments.php</code> and click them to open the full-resolution image.</li>
+    <li><strong>Delete Confirmation Guard:</strong> Prompts confirmation before deleting specialties, doctors, or appointments to avoid accidental deletions.</li>
+    <li><strong>Post-Redirect-Get &amp; Form State Retention:</strong> Prevents duplicate form submissions on refresh and retains entered doctor schedule/slot selections if a validation error occurs.</li>
+    <li><strong>Full Validation &amp; Security:</strong> Prepared MySQLi statements, salted BCrypt password hashing (<code>password_hash</code>), strict server-side PHP validations, and Asia/Jakarta timezone alignment.</li>
   </ul>
 </body>
 </html>

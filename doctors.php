@@ -1,17 +1,14 @@
 <?php
-// doctors.php - Halaman daftar dokter lengkap dengan pencarian nama & filter spesialisasi
+// doctors.php - Doctor Listing page with name search and specialty filter
 $pageTitle = 'Doctor Listing';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/header.php';
 
-// Tangkap filter pencarian dari $_GET
 $searchName = trim($_GET['search_name'] ?? '');
 $specialtyFilter = intval($_GET['specialty_id'] ?? 0);
 
-// Ambil semua spesialisasi untuk dropdown filter
 $specResult = $conn->query("SELECT id, specialty_name FROM specialties ORDER BY specialty_name ASC");
 
-// Susun query pencarian dinamis
 $sql = "SELECT d.id, d.doctor_name, d.bio, d.price_rate, d.rating, d.clinic_location, s.specialty_name
         FROM doctors d
         JOIN specialties s ON d.specialty_id = s.id
@@ -39,12 +36,10 @@ if (!empty($params)) {
 }
 $stmt->execute();
 $doctorsResult = $stmt->get_result();
-$totalFound = $doctorsResult ? $doctorsResult->num_rows : 0;
 ?>
 
 <h1 class="page-title">Doctor Listing</h1>
 
-<!-- Form pencarian & filter spesialisasi -->
 <div class="form-card" style="margin-bottom: 24px;">
   <form method="GET" action="doctors.php">
     <div class="form-group">
@@ -66,33 +61,22 @@ $totalFound = $doctorsResult ? $doctorsResult->num_rows : 0;
       </select>
     </div>
 
-    <div class="form-actions-inline">
-      <button type="submit" class="btn btn-primary">Filter</button>
-      <?php if (!empty($searchName) || $specialtyFilter > 0): ?>
-        <a href="doctors.php" class="btn btn-outline">Reset</a>
-      <?php endif; ?>
-    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <?php if (!empty($searchName) || $specialtyFilter > 0): ?>
+      <a href="doctors.php" class="btn btn-outline" style="margin-left: 8px;">Reset</a>
+    <?php endif; ?>
   </form>
 </div>
 
-<p class="results-count">Showing <strong><?php echo $totalFound; ?></strong> doctor<?php echo $totalFound === 1 ? '' : 's'; ?></p>
-
-<!-- Daftar kartu dokter -->
 <div class="doctors-list" style="display: flex; flex-direction: column; gap: 20px;">
   <?php if ($doctorsResult && $doctorsResult->num_rows > 0): ?>
     <?php while ($doc = $doctorsResult->fetch_assoc()): ?>
-      <div class="card card-hover">
-        <div class="card-top-row">
-          <div class="doctor-avatar-badge">
-            <?php echo strtoupper(substr($doc['doctor_name'], 0, 1)); ?>
-          </div>
-          <span class="specialty-pill"><?php echo htmlspecialchars($doc['specialty_name']); ?></span>
-        </div>
+      <div class="card">
         <h2 class="card-title"><?php echo htmlspecialchars($doc['doctor_name']); ?></h2>
         <p class="card-info"><strong>Specialty:</strong> <?php echo htmlspecialchars($doc['specialty_name']); ?></p>
-        <p class="card-info"><strong>Rating:</strong> &#x2B50; <?php echo number_format($doc['rating'], 1); ?>/5</p>
+        <p class="card-info"><strong>Rating:</strong> <?php echo number_format($doc['rating'], 1); ?>/5</p>
         <p class="card-info"><strong>Consultation Fee:</strong> Rp <?php echo number_format($doc['price_rate'], 0, ',', '.'); ?></p>
-        <p class="card-info"><strong>Location:</strong> &#x1F4CD; <?php echo htmlspecialchars($doc['clinic_location']); ?></p>
+        <p class="card-info"><strong>Location:</strong> <?php echo htmlspecialchars($doc['clinic_location']); ?></p>
         <?php if (!empty($doc['bio'])): ?>
           <p class="card-info" style="margin-top: 6px;"><?php echo htmlspecialchars($doc['bio']); ?></p>
         <?php endif; ?>
@@ -103,7 +87,7 @@ $totalFound = $doctorsResult ? $doctorsResult->num_rows : 0;
     <?php endwhile; ?>
   <?php else: ?>
     <div class="card">
-      <p>No doctors matched your search criteria. Try another name or specialty.</p>
+      <p>No doctors matched your search criteria.</p>
     </div>
   <?php endif; ?>
 </div>
