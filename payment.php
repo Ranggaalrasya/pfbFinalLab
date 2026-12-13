@@ -1,5 +1,5 @@
 <?php
-// payment.php - Halaman pembayaran dan upload bukti transfer untuk Member
+
 $pageTitle = 'Payment Page';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -14,7 +14,6 @@ if ($appointmentId <= 0) {
     exit();
 }
 
-// Ambil data janji temu & dokter, pastikan milik member yang login
 $stmt = $conn->prepare("SELECT a.id, a.user_id, a.appointment_date, a.time_slot, a.status,
                                d.doctor_name, d.price_rate,
                                p.id AS payment_id, p.amount, p.proof_image, p.status AS payment_status
@@ -47,7 +46,6 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $transferAmount = trim($_POST['transfer_amount'] ?? '');
 
-    // Validasi Transfer Amount: wajib diisi, numerik, dan lebih dari 0
     if ($transferAmount === '') {
         $errors[] = "Transfer Amount is required.";
     } elseif (!is_numeric($transferAmount)) {
@@ -56,7 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Transfer Amount must be greater than 0.";
     }
 
-    // Validasi Upload Payment Proof: wajib diisi dan hanya .jpg / .png
     $uploadedFileName = '';
     if (!isset($_FILES['proof_image']) || $_FILES['proof_image']['error'] === UPLOAD_ERR_NO_FILE) {
         if (empty($appt['proof_image'])) {
@@ -122,7 +119,6 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- KARTU 1: Fee Review -->
 <div class="card" style="margin-bottom: 24px;">
   <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 16px;">Fee Review</h2>
   <p class="card-info"><strong>Doctor:</strong> <?php echo htmlspecialchars($appt['doctor_name']); ?></p>
@@ -131,7 +127,6 @@ require_once __DIR__ . '/includes/header.php';
   <p class="card-info" style="font-size: 1.1rem; margin-top: 10px;"><strong>Grand Total:</strong> Rp <?php echo number_format($grandTotal, 0, ',', '.'); ?></p>
 </div>
 
-<!-- KARTU 2: Form transfer & upload bukti -->
 <div class="form-card">
   <form method="POST" action="payment.php" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="appointment_id" value="<?php echo $appointmentId; ?>">

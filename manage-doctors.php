@@ -1,5 +1,5 @@
 <?php
-// manage-doctors.php - Halaman CRUD dokter dan jadwal praktek mingguan untuk Admin
+
 $pageTitle = 'Manage Doctors';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -90,7 +90,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $startTimes = $_POST['start_time'] ?? [];
     $endTimes = $_POST['end_time'] ?? [];
 
-    // Rebuild $schedulesData dari POST agar pilihan jadwal tetap terjaga saat terjadi error validasi
     $schedulesData = [];
     foreach ($daysOfWeek as $dayItem) {
         $schedulesData[$dayItem] = [
@@ -100,7 +99,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
     }
 
-    // Validasi Doctor Name: wajib diisi dan unik
     if (empty($doctorName)) {
         $errors[] = "Doctor Name is required.";
     } else {
@@ -122,7 +120,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Please select a specialty.";
     }
 
-    // Validasi Service Fee: wajib diisi dan numerik
     if ($fee === '') {
         $errors[] = "Service Fee is required.";
     } elseif (!is_numeric($fee) || floatval($fee) < 0) {
@@ -137,7 +134,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Clinic Location is required.";
     }
 
-    // Validasi jam jadwal praktek untuk setiap hari yang dicentang
     if (!empty($postedDays) && is_array($postedDays)) {
         foreach ($postedDays as $day) {
             $rawStart = !empty($startTimes[$day]) ? $startTimes[$day] : '09:00';
@@ -215,7 +211,6 @@ require_once __DIR__ . '/includes/header.php';
   <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 
-<!-- Form input dokter & jadwal -->
 <div class="form-card" style="max-width: 900px;">
   <form method="POST" action="manage-doctors.php" novalidate>
     <input type="hidden" name="edit_id" value="<?php echo $editId; ?>">
@@ -304,7 +299,6 @@ require_once __DIR__ . '/includes/header.php';
   </form>
 </div>
 
-<!-- Tabel katalog seluruh dokter -->
 <div class="table-container">
   <table class="custom-table">
     <thead>

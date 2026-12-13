@@ -1,7 +1,5 @@
-// script.js - Minimal practical UX helpers for DocHelp
-
 document.addEventListener("DOMContentLoaded", function () {
-  // Confirmation dialog before deleting records
+
   document.querySelectorAll("[data-confirm]").forEach((el) => {
     el.addEventListener("click", function (e) {
       const msg = el.getAttribute("data-confirm") || "Are you sure you want to delete this item?";
@@ -11,7 +9,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // Enforce today as minimum date in appointment booking
   const apptDateInput = document.getElementById("appointment_date");
   if (apptDateInput) {
     const now = new Date();
@@ -21,7 +18,6 @@ document.addEventListener("DOMContentLoaded", function () {
     apptDateInput.min = `${yyyy}-${mm}-${dd}`;
   }
 
-  // Instant thumbnail preview when choosing a payment proof image
   const proofInput = document.getElementById("proof_image");
   if (proofInput) {
     proofInput.addEventListener("change", function (e) {

@@ -3,82 +3,476 @@
       xmlns:v="urn:schemas-microsoft-com:vml">
 <head>
   <meta charset="UTF-8">
-  <title>DocHelp - Project Documentation (COSC6050)</title>
+  <title>Dokumentasi Proyek DocHelp - COSC6050</title>
   <style>
-    body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #1f2937; margin: 36px; }
-    h1 { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 6px; }
-    h2 { color: #111827; margin-top: 22px; }
-    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
-    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 10.5pt; }
-    th { background-color: #e5e7eb; color: #111827; }
-    code { background: #f3f4f6; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }
-    ul { margin: 8px 0 16px 20px; }
+    body {
+      font-family: Calibri, Arial, sans-serif;
+      line-height: 1.55;
+      color: #1f2937;
+      margin: 36px;
+      font-size: 10.5pt;
+    }
+    .cover-box {
+      background-color: #eff6ff;
+      border: 2px solid #1d4ed8;
+      border-left: 8px solid #1d4ed8;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+    .cover-tag {
+      color: #1d4ed8;
+      font-weight: bold;
+      font-size: 9.5pt;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cover-title {
+      color: #111827;
+      font-size: 20pt;
+      font-weight: bold;
+      margin: 0 0 6px 0;
+    }
+    .cover-sub {
+      color: #374151;
+      font-size: 11pt;
+      margin: 0;
+    }
+    h2 {
+      color: #1d4ed8;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      font-size: 13.5pt;
+    }
+    h3 {
+      color: #111827;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-size: 11.5pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px 0;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 10pt;
+    }
+    th {
+      background-color: #e5e7eb;
+      color: #111827;
+      font-weight: bold;
+    }
+    .callout {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #16a34a;
+      padding: 12px 14px;
+      margin: 12px 0 16px 0;
+    }
+    .callout-warn {
+      background-color: #fefce8;
+      border: 1px solid #fde047;
+      border-left: 5px solid #d97706;
+      padding: 12px 14px;
+      margin: 12px 0 16px 0;
+    }
+    code {
+      background-color: #f3f4f6;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.5pt;
+      color: #111827;
+    }
+    ul, ol {
+      margin: 6px 0 14px 22px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    .flow-table td {
+      text-align: center;
+      background-color: #f8fafc;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    .flow-arrow {
+      background-color: #ffffff !important;
+      color: #6b7280 !important;
+      width: 28px;
+      border: none !important;
+    }
   </style>
 </head>
 <body>
-  <h1>DocHelp &ndash; Online Doctor Appointment &amp; Payment Platform</h1>
-  <p><strong>Course:</strong> COSC6050 &ndash; Programming for Business (Final Lab Project)<br>
-     <strong>Technology Stack:</strong> Pure PHP 8.2.12 (XAMPP), MySQLi, MySQL / MariaDB, HTML5, CSS3, Vanilla JavaScript</p>
 
-  <h2>1. Project Overview &amp; Role Matrix</h2>
-  <p>DocHelp is an online doctor appointment booking platform supporting three user roles: <strong>Guest</strong>, <strong>Member</strong>, and <strong>Admin</strong>. All Create, Read, Update, and Delete (CRUD) operations are handled via HTTP requests (<code>GET</code> and <code>POST</code>) with prepared SQL statements and Post-Redirect-Get (PRG) flow.</p>
+  <div class="cover-box">
+    <div class="cover-tag">DOKUMENTASI RESMI PROYEK AKHIR &bull; COSC6050 &ndash; PROGRAMMING FOR BUSINESS</div>
+    <p class="cover-title">DocHelp &ndash; Platform Booking Janji Temu Dokter &amp; Pembayaran Online</p>
+    <p class="cover-sub">Arsitektur Sistem, Skema Basis Data, Spesifikasi Fitur 3 Peran, Matriks Validasi, Keamanan, dan Kreativitas Tersembunyi</p>
+  </div>
 
   <table>
     <tr>
-      <th>Role</th>
-      <th>Accessible Pages</th>
-      <th>Key Features</th>
+      <th style="width: 28%;">Informasi Proyek</th>
+      <th>Keterangan</th>
     </tr>
     <tr>
-      <td>Guest</td>
-      <td><code>index.php</code>, <code>doctors.php</code>, <code>doctor-profile.php</code>, <code>login.php</code>, <code>register.php</code></td>
-      <td>View 3 random doctors on Home, search/filter doctors by name and specialty, inspect doctor profiles &amp; schedules, register with validation + salted bcrypt hashing, login with 1-week Remember Me cookie.</td>
+      <td>Nama Aplikasi</td>
+      <td><strong>DocHelp</strong> (All-in-One Online Doctor Appointment &amp; Payment Platform)</td>
     </tr>
     <tr>
-      <td>Member</td>
-      <td>All Guest view pages + <code>book-appointment.php</code>, <code>payment.php</code>, <code>dashboard.php</code>, <code>logout.php</code></td>
-      <td>Check real-time hourly slots within a doctor's daily shift, book appointments (excluding past dates and already-booked slots), upload <code>.jpg</code>/<code>.png</code> payment proof, and monitor consultation &amp; payment status.</td>
+      <td>Kode Soal / Mata Kuliah</td>
+      <td><code>O272-COSC6050-DH01-00</code> &ndash; COSC6050 Programming for Business</td>
     </tr>
     <tr>
-      <td>Admin</td>
-      <td><code>index.php</code>, <code>doctors.php</code>, <code>doctor-profile.php</code>, <code>manage-specialties.php</code>, <code>manage-doctors.php</code>, <code>manage-appointments.php</code>, <code>manage-payments.php</code>, <code>logout.php</code></td>
-      <td>Full CRUD for specialties and doctors (including Monday&ndash;Sunday weekly schedules), update or delete appointments, and approve/reject uploaded payment proofs.</td>
+      <td>Teknologi &amp; Perangkat Lunak</td>
+      <td>Pure PHP 8.2.12 (Tanpa Framework), MySQLi (Prepared Statements), MariaDB / MySQL, HTML5, CSS3, Vanilla JavaScript, XAMPP 8.2.12, Visual Studio Code</td>
+    </tr>
+    <tr>
+      <td>Basis Data</td>
+      <td><code>dochelp_db</code> (didefinisikan di <code>dochelp.sql</code> dengan 6 tabel relasional + data awal)</td>
+    </tr>
+    <tr>
+      <td>Zona Waktu Server</td>
+      <td><code>Asia/Jakarta</code> (WIB &ndash; dikonfigurasi di <code>includes/auth.php</code>)</td>
     </tr>
   </table>
 
-  <h2>2. Database Setup &amp; Seeded Accounts</h2>
-  <p>Import <code>dochelp.sql</code> via phpMyAdmin or MySQL CLI. It creates database <code>dochelp_db</code> containing all 6 ERD tables (<code>users</code>, <code>specialties</code>, <code>doctors</code>, <code>schedules</code>, <code>appointments</code>, <code>payments</code>) and pre-populated records (5 doctors across 5 specialties, weekly schedules, sample appointments, and a sample payment record).</p>
+  <h2>1. Ringkasan Eksekutif &amp; Alur Kerja Utama</h2>
+  <p><strong>DocHelp</strong> adalah platform web berbasis PHP native yang memfasilitasi pasien untuk mencari dokter berdasarkan nama atau spesialisasi, melihat jadwal praktek mingguan dokter, memesan slot konsultasi per jam secara real-time, mengunggah bukti transfer pembayaran, dan memantau status verifikasi. Di sisi pengelola, Admin memiliki panel terpadu untuk mengelola spesialisasi, data dokter beserta jadwal mingguannya, status janji temu pasien, serta verifikasi bukti pembayaran.</p>
+
+  <table class="flow-table">
+    <tr>
+      <td>1. Guest Cari Dokter<br><small>(Home / Doctors)</small></td>
+      <td class="flow-arrow">&rarr;</td>
+      <td>2. Lihat Profil &amp; Jadwal<br><small>(Doctor Profile)</small></td>
+      <td class="flow-arrow">&rarr;</td>
+      <td>3. Daftar &amp; Login<br><small>(Cookie 7 Hari)</small></td>
+      <td class="flow-arrow">&rarr;</td>
+      <td>4. Pilih Slot Kosong<br><small>(Show Slots &rarr; Book)</small></td>
+      <td class="flow-arrow">&rarr;</td>
+      <td>5. Upload Bukti Bayar<br><small>(Fee + Admin Rp 10rb)</small></td>
+      <td class="flow-arrow">&rarr;</td>
+      <td>6. Verifikasi Admin<br><small>(Dashboard &amp; Admin)</small></td>
+    </tr>
+  </table>
+
+  <h2>2. Struktur Direktori &amp; Fungsi Setiap File</h2>
   <table>
     <tr>
-      <th>Role</th>
-      <th>Email</th>
-      <th>Password</th>
+      <th style="width: 28%;">Path File</th>
+      <th style="width: 18%;">Peran Akses</th>
+      <th>Fungsi &amp; Tanggung Jawab Utama</th>
     </tr>
     <tr>
+      <td><code>config/db.php</code></td>
+      <td>Sistem Inti</td>
+      <td>Membuka koneksi MySQLi ke basis data <code>dochelp_db</code> dengan charset <code>utf8mb4</code>.</td>
+    </tr>
+    <tr>
+      <td><code>includes/auth.php</code></td>
+      <td>Sistem Inti</td>
+      <td>Mengatur timezone <code>Asia/Jakarta</code>, memulai session PHP, melakukan auto-login via cookie <code>dochelp_user_id</code> (1 minggu), serta menyediakan fungsi penjaga hak akses (<code>isLoggedIn</code>, <code>isAdmin</code>, <code>isMember</code>, <code>requireLogin</code>, <code>requireAdmin</code>, <code>requireMember</code>).</td>
+    </tr>
+    <tr>
+      <td><code>includes/header.php</code></td>
+      <td>Layout Bersama</td>
+      <td>Merender kepala HTML dan Navigation Bar dinamis sesuai peran (Guest, Member, Admin), menyapa nama user yang login, serta menandai menu aktif.</td>
+    </tr>
+    <tr>
+      <td><code>includes/footer.php</code></td>
+      <td>Layout Bersama</td>
+      <td>Merender footer <code>DocHelp &copy; [Tahun]</code> dan memuat skrip <code>script.js</code>.</td>
+    </tr>
+    <tr>
+      <td><code>index.php</code></td>
+      <td>Guest / Semua</td>
+      <td>Halaman beranda: menampilkan judul platform dan <strong>3 dokter acak</strong> (<code>ORDER BY RAND() LIMIT 3</code>) lengkap dengan nama, spesialisasi, rating, biaya, lokasi, dan tombol <em>View Profile</em>.</td>
+    </tr>
+    <tr>
+      <td><code>doctors.php</code></td>
+      <td>Guest / Semua</td>
+      <td>Halaman katalog dokter dengan filter pencarian berbasis <code>GET</code> (<code>search_name</code> dan <code>specialty_id</code>), menampilkan nama, spesialisasi, rating, biaya konsultasi, lokasi klinik, bio, dan tombol <em>Doctor Details</em>.</td>
+    </tr>
+    <tr>
+      <td><code>doctor-profile.php</code></td>
+      <td>Guest / Semua</td>
+      <td>Menampilkan profil lengkap dokter, jadwal praktek mingguan (Senin&ndash;Minggu), dan tombol <em>Book Appointment</em> yang mengarahkan Guest ke <code>login.php?redirect=...</code> atau Member ke <code>book-appointment.php</code>.</td>
+    </tr>
+    <tr>
+      <td><code>login.php</code></td>
+      <td>Guest</td>
+      <td>Autentikasi email dan password terenkripsi (<code>password_verify</code>), mendukung opsi <em>Remember me</em> (cookie 7 hari) dan smart redirect setelah login.</td>
+    </tr>
+    <tr>
+      <td><code>register.php</code></td>
+      <td>Guest</td>
+      <td>Pendaftaran akun Member baru dengan validasi ketat (username hanya huruf &amp; unik, email <code>@gmail.com</code> &amp; unik, nomor HP angka 10&ndash;13 digit, password minimal 8 karakter di-hash BCrypt + Salt, konfirmasi password cocok).</td>
+    </tr>
+    <tr>
+      <td><code>logout.php</code></td>
+      <td>Member / Admin</td>
+      <td>Menghapus variabel session, cookie session browser, dan cookie <code>dochelp_user_id</code>, lalu mengembalikan pengguna ke <code>index.php</code> sebagai Guest.</td>
+    </tr>
+    <tr>
+      <td><code>book-appointment.php</code></td>
+      <td>Khusus Member</td>
+      <td>Pemilihan dokter &amp; tanggal (hari ini atau masa depan), tombol <em>Show Slots</em> untuk menghitung slot per jam sesuai shift dokter yang belum terpesan, serta penyimpanan janji temu yang otomatis mengarahkan ke <code>payment.php</code>.</td>
+    </tr>
+    <tr>
+      <td><code>payment.php</code></td>
+      <td>Khusus Member</td>
+      <td>Menampilkan <em>Fee Review</em> (Consultation Fee + Administration Fee Rp 10.000 = Grand Total), memvalidasi nominal transfer dan unggahan bukti transfer (<code>.jpg</code>/<code>.png</code>) ke folder <code>uploads/</code>, lalu mengarahkan ke <code>dashboard.php</code>.</td>
+    </tr>
+    <tr>
+      <td><code>dashboard.php</code></td>
+      <td>Khusus Member</td>
+      <td>Menampilkan riwayat janji temu milik pasien yang sedang login (Dokter, Tanggal, Jam, Status Konsultasi, Status Pembayaran, dan tombol aksi <em>Pay / Update Proof</em>).</td>
+    </tr>
+    <tr>
+      <td><code>manage-specialties.php</code></td>
+      <td>Khusus Admin</td>
+      <td>CRUD lengkap spesialisasi dokter (Lihat, Tambah, Edit, Hapus) dengan validasi wajib diisi dan unik.</td>
+    </tr>
+    <tr>
+      <td><code>manage-doctors.php</code></td>
+      <td>Khusus Admin</td>
+      <td>CRUD lengkap dokter (Nama unik, Spesialisasi, Bio, Service Fee numerik, Rating 0&ndash;5, Lokasi Klinik) sekaligus pengaturan jadwal praktek Senin&ndash;Minggu (jam mulai &amp; jam selesai).</td>
+    </tr>
+    <tr>
+      <td><code>manage-appointments.php</code></td>
+      <td>Khusus Admin</td>
+      <td>Menampilkan seluruh janji temu pasien, mengubah status (<code>Waiting</code>, <code>Completed</code>, <code>Canceled</code>), dan menghapus data janji temu.</td>
+    </tr>
+    <tr>
+      <td><code>manage-payments.php</code></td>
+      <td>Khusus Admin</td>
+      <td>Menampilkan seluruh transaksi pembayaran beserta thumbnail bukti transfer yang dapat diklik untuk ukuran penuh, serta tombol <em>Save</em> untuk mengubah status (<code>pending</code>, <code>approved</code>, <code>rejected</code>).</td>
+    </tr>
+    <tr>
+      <td><code>style.css</code> &amp; <code>script.js</code></td>
+      <td>Asset Frontend</td>
+      <td>Styling antarmuka bersih, responsif, dan seragam sesuai mockup soal beserta skrip UX client-side (konfirmasi hapus, batas tanggal minimum, dan pratinjau gambar bukti transfer).</td>
+    </tr>
+    <tr>
+      <td><code>dochelp.sql</code></td>
+      <td>Basis Data</td>
+      <td>Skrip SQL lengkap (<code>CREATE DATABASE</code>, <code>CREATE TABLE</code> untuk 6 entitas ERD, dan <code>INSERT</code> data awal).</td>
+    </tr>
+  </table>
+
+  <h2>3. Arsitektur Basis Data &amp; Penjelasan ERD (6 Entitas)</h2>
+  <p>Basis data <code>dochelp_db</code> dibangun menggunakan mesin <code>InnoDB</code> dengan relasi integritas referensial (<code>FOREIGN KEY ... ON DELETE CASCADE</code>) yang mengikuti diagram ERD soal:</p>
+  <table>
+    <tr>
+      <th style="width: 18%;">Nama Tabel</th>
+      <th style="width: 44%;">Kolom &amp; Tipe Data</th>
+      <th>Relasi &amp; Keterangan</th>
+    </tr>
+    <tr>
+      <td><code>users</code></td>
+      <td><code>id</code> (INT PK AI), <code>name</code> (VARCHAR 50), <code>email</code> (VARCHAR 120 UNIQUE), <code>phone_number</code> (VARCHAR 20), <code>password</code> (VARCHAR 255), <code>role</code> (VARCHAR 50), <code>created_at</code> (TIMESTAMP)</td>
+      <td>Menyimpan akun <code>Admin</code> dan <code>Member</code>. Password di-hash menggunakan <code>PASSWORD_BCRYPT</code> (salted).</td>
+    </tr>
+    <tr>
+      <td><code>specialties</code></td>
+      <td><code>id</code> (INT PK AI), <code>specialty_name</code> (VARCHAR 80 UNIQUE)</td>
+      <td>Master kategori spesialisasi medis (1-to-Many terhadap <code>doctors</code>).</td>
+    </tr>
+    <tr>
+      <td><code>doctors</code></td>
+      <td><code>id</code> (INT PK AI), <code>doctor_name</code> (VARCHAR 100 UNIQUE), <code>specialty_id</code> (INT FK), <code>bio</code> (VARCHAR 200), <code>price_rate</code> (FLOAT), <code>rating</code> (FLOAT), <code>clinic_location</code> (VARCHAR 150)</td>
+      <td>Menyimpan profil dokter dan tarif konsultasi. Terhubung ke <code>specialties(id)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>schedules</code></td>
+      <td><code>id</code> (INT PK AI), <code>doctor_id</code> (INT FK), <code>day_of_week</code> (VARCHAR 10), <code>start_time</code> (TIME), <code>end_time</code> (TIME)</td>
+      <td>Menyimpan jadwal praktek mingguan per hari untuk setiap dokter. Terhubung ke <code>doctors(id)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>appointments</code></td>
+      <td><code>id</code> (INT PK AI), <code>user_id</code> (INT FK), <code>doctor_id</code> (INT FK), <code>appointment_date</code> (DATE), <code>time_slot</code> (TIME), <code>status</code> (VARCHAR 20), <code>created_at</code> (TIMESTAMP)</td>
+      <td>Mencatat reservasi janji temu antara pasien (<code>users</code>) dan <code>doctors</code> dengan status <code>Waiting</code>, <code>Completed</code>, atau <code>Canceled</code>.</td>
+    </tr>
+    <tr>
+      <td><code>payments</code></td>
+      <td><code>id</code> (INT PK AI), <code>appointment_id</code> (INT UNIQUE FK), <code>amount</code> (FLOAT), <code>proof_image</code> (VARCHAR 255), <code>status</code> (VARCHAR 20), <code>created_at</code> (TIMESTAMP)</td>
+      <td>Relasi 1-to-1 terhadap <code>appointments(id)</code>, menyimpan nominal transfer, nama file bukti di <code>uploads/</code>, dan status (<code>pending</code>, <code>approved</code>, <code>rejected</code>).</td>
+    </tr>
+  </table>
+
+  <h3>Akun Uji Coba &amp; Data Awal yang Sudah Diisi (Seed Data)</h3>
+  <table>
+    <tr>
+      <th>Peran (Role)</th>
+      <th>Nama</th>
+      <th>Email</th>
+      <th>Password</th>
+      <th>Keterangan</th>
+    </tr>
+    <tr>
+      <td><strong>Admin</strong></td>
       <td>Admin</td>
       <td><code>admin@gmail.com</code></td>
       <td><code>password123</code></td>
+      <td>Akses penuh ke menu Specialty, Manage Doctors, Manage Appointments, Manage Payments.</td>
     </tr>
     <tr>
-      <td>Member</td>
+      <td><strong>Member</strong></td>
+      <td>devon</td>
       <td><code>devon@gmail.com</code></td>
       <td><code>password123</code></td>
+      <td>Memiliki 2 contoh janji temu (ID #2 dengan Howard &amp; ID #3 dengan Alex) dan 1 contoh pembayaran (#2).</td>
+    </tr>
+  </table>
+  <p>Selain akun di atas, <code>dochelp.sql</code> menyediakan <strong>5 spesialisasi</strong> (<em>General, Dental, Pediatrics, Cardiology, Dermatology</em>) dan <strong>5 dokter lengkap dengan jadwal praktek</strong> (<em>Alex, Theola, Howard, Clara, Ryan</em>) sehingga seluruh halaman dapat langsung diuji oleh korektor.</p>
+
+  <h2>4. Matriks Validasi Form PHP &amp; Penanganan Error</h2>
+  <p>Seluruh form menggunakan atribut <code>novalidate</code> agar validasi sisi server (PHP) selalu tereksekusi dan menampilkan pesan kesalahan secara jelas dalam kotak alert berwarna merah (<code>.alert-danger</code>):</p>
+  <table>
+    <tr>
+      <th style="width: 20%;">Halaman</th>
+      <th style="width: 22%;">Field</th>
+      <th>Aturan Validasi Server-Side (PHP)</th>
+    </tr>
+    <tr>
+      <td><code>login.php</code></td>
+      <td>Email &amp; Password</td>
+      <td>Wajib diisi; Email harus terdaftar di <code>users</code>; Password diverifikasi dengan <code>password_verify()</code> terhadap hash database.</td>
+    </tr>
+    <tr>
+      <td rowspan="5"><code>register.php</code></td>
+      <td>Username</td>
+      <td>Wajib diisi; hanya boleh huruf A&ndash;Z/a&ndash;z (<code>/^[a-zA-Z]+$/</code>); harus unik di database.</td>
+    </tr>
+    <tr>
+      <td>Email</td>
+      <td>Wajib diisi; format email valid; wajib berakhiran <code>@gmail.com</code>; harus unik di database.</td>
+    </tr>
+    <tr>
+      <td>Phone Number</td>
+      <td>Wajib diisi; hanya boleh angka (<code>ctype_digit</code>); panjang 10&ndash;13 karakter.</td>
+    </tr>
+    <tr>
+      <td>Password</td>
+      <td>Wajib diisi; panjang minimal 8 karakter; disimpan terenkripsi BCrypt + Salt (<code>PASSWORD_BCRYPT</code>).</td>
+    </tr>
+    <tr>
+      <td>Confirm Password</td>
+      <td>Harus sama persis dengan field Password.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><code>book-appointment.php</code></td>
+      <td>Date Appointment</td>
+      <td>Wajib diisi; harus tanggal hari ini atau masa depan (<code>&gt;= date('Y-m-d')</code>).</td>
+    </tr>
+    <tr>
+      <td>Available Time Slot</td>
+      <td>Wajib dipilih; diverifikasi ulang di server harus berada dalam shift dokter pada hari tersebut dan belum terisi oleh janji temu aktif (<code>status != 'Canceled'</code>).</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><code>payment.php</code></td>
+      <td>Transfer Amount</td>
+      <td>Wajib diisi; harus numerik (<code>is_numeric</code>); harus lebih besar dari 0.</td>
+    </tr>
+    <tr>
+      <td>Upload Payment Proof</td>
+      <td>Wajib diisi (jika belum ada bukti sebelumnya); ekstensi file hanya boleh <code>.jpg</code>, <code>.jpeg</code>, atau <code>.png</code>.</td>
+    </tr>
+    <tr>
+      <td><code>manage-specialties.php</code></td>
+      <td>Specialty Name</td>
+      <td>Wajib diisi; harus unik (tidak duplikat dengan spesialisasi lain).</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><code>manage-doctors.php</code></td>
+      <td>Doctor Name</td>
+      <td>Wajib diisi; harus unik di tabel <code>doctors</code>.</td>
+    </tr>
+    <tr>
+      <td>Service Fee</td>
+      <td>Wajib diisi; harus numerik non-negatif; rating 0&ndash;5; lokasi klinik wajib diisi.</td>
+    </tr>
+    <tr>
+      <td>Practice Schedule</td>
+      <td>Untuk setiap hari yang dicentang, jam selesai (<code>end_time</code>) harus lebih besar daripada jam mulai (<code>start_time</code>).</td>
     </tr>
   </table>
 
-  <h2>3. Reference Links of Additional Files</h2>
+  <h2>5. Implementasi Teknis &amp; Keamanan</h2>
   <ul>
-    <li><strong>Sample Payment Receipt Image:</strong> <code>uploads/sample_receipt.jpg</code> (local sample receipt image stored in <code>uploads/</code> for seeded payment #2 in <code>manage-payments.php</code>).</li>
-    <li><strong>Database SQL File:</strong> <code>dochelp.sql</code> (contains full <code>CREATE TABLE</code> schema and <code>INSERT</code> seed statements).</li>
+    <li><strong>HTTP Requests (<code>GET</code> &amp; <code>POST</code>):</strong> Operasi baca &amp; filter (<code>doctors.php</code>), pengambilan parameter profil/edit/hapus (<code>doctor-profile.php</code>, halaman admin), serta seluruh pengiriman form &amp; pembaruan status menggunakan <code>$_GET</code>, <code>$_POST</code>, dan <code>$_FILES</code>.</li>
+    <li><strong>Keamanan Basis Data:</strong> Seluruh kueri dengan input pengguna memakai <em>Prepared Statements</em> (<code>$conn-&gt;prepare()</code> + <code>bind_param()</code>) untuk mencegah SQL Injection, dan seluruh output HTML diamankan dengan <code>htmlspecialchars()</code> untuk mencegah XSS.</li>
+    <li><strong>Kontrol Akses Berbasis Role:</strong> Setiap halaman terlindungi di-guard oleh <code>requireMember()</code> atau <code>requireAdmin()</code> di <code>includes/auth.php</code> serta pengecekan kepemilikan data di <code>payment.php</code> (<code>WHERE a.id = ? AND a.user_id = ?</code>).</li>
+    <li><strong>Session &amp; Cookie Remember Me:</strong> Centang <em>Remember me</em> saat login menyimpan cookie <code>dochelp_user_id</code> berdurasi 7 hari (<code>time() + 7 * 24 * 60 * 60</code>) yang otomatis memulihkan session saat pengguna kembali, dan dibersihkan tuntas saat <code>logout.php</code> dipanggil.</li>
   </ul>
 
-  <h2>4. Practical UX &amp; Implementation Highlights</h2>
-  <ul>
-    <li><strong>Instant Payment Proof Image Preview:</strong> Client-side <code>FileReader</code> preview on <code>payment.php</code> immediately shows the selected <code>.jpg</code>/<code>.png</code> proof image before uploading.</li>
-    <li><strong>Clickable Full-Size Payment Proof:</strong> Admin can inspect receipt thumbnails in <code>manage-payments.php</code> and click them to open the full-resolution image.</li>
-    <li><strong>Delete Confirmation Guard:</strong> Prompts confirmation before deleting specialties, doctors, or appointments to avoid accidental deletions.</li>
-    <li><strong>Post-Redirect-Get &amp; Form State Retention:</strong> Prevents duplicate form submissions on refresh and retains entered doctor schedule/slot selections if a validation error occurs.</li>
-    <li><strong>Full Validation &amp; Security:</strong> Prepared MySQLi statements, salted BCrypt password hashing (<code>password_hash</code>), strict server-side PHP validations, and Asia/Jakarta timezone alignment.</li>
-  </ul>
+  <h2>6. Referensi File Tambahan &amp; Aset Pendukung</h2>
+  <p>Sesuai ketentuan proyek mengenai pencantuman referensi file pendukung yang digunakan dalam aplikasi:</p>
+  <table>
+    <tr>
+      <th style="width: 30%;">Nama / Lokasi File</th>
+      <th style="width: 20%;">Jenis Aset</th>
+      <th>Keterangan &amp; Penggunaan</th>
+    </tr>
+    <tr>
+      <td><code>uploads/sample_receipt.jpg</code></td>
+      <td>Gambar Bukti Bayar (JPG)</td>
+      <td>File gambar struk transfer contoh yang tersimpan secara lokal di direktori <code>uploads/</code> dan direferensikan oleh data awal pembayaran #2 pada halaman <code>manage-payments.php</code>.</td>
+    </tr>
+    <tr>
+      <td><code>uploads/.gitkeep</code></td>
+      <td>Penanda Direktori</td>
+      <td>Memastikan folder <code>uploads/</code> tetap tersedia di repositori untuk menampung file unggahan bukti transfer pasien.</td>
+    </tr>
+    <tr>
+      <td><code>dochelp.sql</code></td>
+      <td>Skrip SQL</td>
+      <td>File kueri lengkap pembuatan database, seluruh definisi tabel (<code>CREATE TABLE</code>), relasi foreign key, dan data awal (<code>INSERT</code>).</td>
+    </tr>
+  </table>
+
+  <h2>7. Kreativitas Tersembunyi (Hidden Creativities)</h2>
+  <div class="callout">
+    <p>Berikut adalah fitur-fitur kreatif dan peningkatan pengalaman pengguna (UX) yang telah diimplementasikan di dalam kode tanpa mengubah kesederhanaan antarmuka yang diminta soal:</p>
+    <ol>
+      <li><strong>Pratinjau Gambar Bukti Pembayaran Secara Instan (<code>script.js</code> &amp; <code>payment.php</code>):</strong> Saat member memilih file gambar <code>.jpg</code> atau <code>.png</code> di halaman pembayaran, JavaScript membaca file secara lokal menggunakan <code>FileReader</code> dan langsung menampilkan thumbnail pratinjau sebelum form dikirim, sehingga pengguna dapat memastikan struk tidak salah pilih.</li>
+      <li><strong>Smart Post-Login Redirect (<code>doctor-profile.php</code> &amp; <code>login.php</code>):</strong> Ketika Guest menekan tombol <em>Book Appointment</em> pada profil dokter tertentu, sistem menyisipkan parameter <code>?redirect=book-appointment.php?doctor_id=...</code> sehingga setelah berhasil login, member langsung diarahkan ke halaman booking dengan dokter tersebut sudah terpilih otomatis.</li>
+      <li><strong>Pencegahan Double-Booking &amp; Slot Dinamis Real-Time (<code>book-appointment.php</code>):</strong> Perhitungan slot mengecek hari praktek dokter (<code>date('l')</code>), memecah rentang <code>start_time</code> hingga <code>end_time</code> per 1 jam, serta mengecualikan jam yang sudah dipesan dengan status selain <code>Canceled</code>. Validasi ini dijalankan ulang saat tombol <em>Book Now</em> ditekan agar tidak bisa ditembus lewat manipulasi HTML.</li>
+      <li><strong>Retensi State Form Saat Error (<code>book-appointment.php</code> &amp; <code>manage-doctors.php</code>):</strong> Jika validasi gagal saat booking atau saat admin mengedit dokter beserta jadwal mingguan, sistem tetap mempertahankan pilihan dokter, mode edit (<code>$editId</code>), dropdown slot yang sudah terbuka, dan centang jadwal jam agar pengguna tidak perlu mengisi ulang dari awal.</li>
+      <li><strong>Pola Post-Redirect-Get (PRG) di Seluruh Operasi Tulis:</strong> Setiap aksi tambah, ubah, atau hapus pada halaman admin dan pembayaran langsung melakukan <code>header("Location: ...")</code> dengan parameter <code>?msg=...</code> sehingga refresh halaman tidak memicu pengiriman ulang data ganda.</li>
+      <li><strong>Penjaga Konfirmasi Hapus Aman (<code>data-confirm</code> di <code>script.js</code>):</strong> Seluruh tombol hapus merah di halaman Admin (spesialisasi, dokter, janji temu) dilindungi dialog konfirmasi satu kali sebelum eksekusi penghapusan berjenjang (<code>ON DELETE CASCADE</code>).</li>
+      <li><strong>Validasi Integritas Jadwal Dokter (<code>manage-doctors.php</code>):</strong> Sistem memastikan untuk setiap hari kerja yang diaktifkan admin, jam selesai praktek harus lebih akhir dari jam mulai praktek.</li>
+      <li><strong>Re-upload &amp; Tinjau Ulang Bukti Pembayaran (<code>payment.php</code> &amp; <code>manage-payments.php</code>):</strong> Member dapat memperbarui nominal atau mengunggah ulang bukti bayar dari Dashboard jika status sebelumnya <code>rejected</code>, sementara Admin dapat mengklik thumbnail bukti transfer untuk memeriksa gambar resolusi penuh di tab baru.</li>
+    </ol>
+  </div>
+
+  <h2>8. Panduan Instalasi Lokal (XAMPP 8.2.12) &amp; Checklist Pengujian</h2>
+  <ol>
+    <li>Salin folder proyek <code>pfbFinalLab</code> ke dalam direktori <code>htdocs</code> XAMPP (atau jalankan melalui PHP built-in server).</li>
+    <li>Nyalakan modul <strong>Apache</strong> dan <strong>MySQL</strong> pada XAMPP Control Panel.</li>
+    <li>Buka <code>http://localhost/phpmyadmin</code>, lalu impor file <code>dochelp.sql</code> untuk membentuk database <code>dochelp_db</code> beserta seluruh data awal.</li>
+    <li>Pastikan kredensial koneksi di <code>config/db.php</code> sesuai (default XAMPP: host <code>localhost</code>, user <code>root</code>, password kosong, database <code>dochelp_db</code>).</li>
+    <li>Akses aplikasi melalui browser dan uji skenario berikut:
+      <ul>
+        <li><strong>Guest:</strong> Lihat 3 dokter acak di Home &rarr; filter di Doctors &rarr; buka Doctor Profile &rarr; uji validasi error di Register &amp; Login &rarr; uji centang <em>Remember me</em>.</li>
+        <li><strong>Member (<code>devon@gmail.com</code>):</strong> Buka Doctor Profile &rarr; Book Appointment (uji tanggal lalu vs tanggal praktek valid) &rarr; Show Slots &rarr; Book Now &rarr; Payment Page (uji validasi transfer &amp; file proof) &rarr; cek status di Patient Dashboard.</li>
+        <li><strong>Admin (<code>admin@gmail.com</code>):</strong> Tambah/Edit/Hapus di Specialty &rarr; Tambah/Edit/Hapus dokter + jadwal di Manage Doctors &rarr; Ubah status/Hapus di Manage Appointments &rarr; Klik thumbnail struk dan ubah status menjadi <code>approved</code>/<code>rejected</code> di Manage Payments.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="callout-warn">
+    <strong>Catatan Kode Bersih:</strong> Seluruh berkas kode sumber (<code>.php</code>, <code>.css</code>, <code>.js</code>, dan <code>.sql</code>) telah dibersihkan dari komentar internal agar rapi, ringkas, dan seluruh penjelasan arsitektur serta alur fitur terpusat secara lengkap pada dokumen dokumentasi ini dan <code>DOKUMENTASI.md</code>.
+  </div>
+
 </body>
 </html>

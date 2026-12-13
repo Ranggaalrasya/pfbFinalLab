@@ -1,5 +1,5 @@
 <?php
-// manage-payments.php - Admin Payment Verification page
+
 $pageTitle = 'Manage Payments';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';

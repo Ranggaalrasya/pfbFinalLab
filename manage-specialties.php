@@ -1,5 +1,5 @@
 <?php
-// manage-specialties.php - Halaman CRUD spesialisasi dokter untuk Admin
+
 $pageTitle = 'Manage Specialties';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -105,7 +105,6 @@ require_once __DIR__ . '/includes/header.php';
   <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 
-<!-- Form tambah / edit spesialisasi -->
 <div class="form-card">
   <form method="POST" action="manage-specialties.php" novalidate>
     <input type="hidden" name="edit_id" value="<?php echo $editId; ?>">
@@ -123,7 +122,6 @@ require_once __DIR__ . '/includes/header.php';
   </form>
 </div>
 
-<!-- Tabel daftar spesialisasi -->
 <div class="table-container">
   <table class="custom-table">
     <thead>

@@ -1,5 +1,5 @@
 <?php
-// doctor-profile.php - Doctor details and weekly practice schedule
+
 $pageTitle = 'Doctor Profile';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/header.php';

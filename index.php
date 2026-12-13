@@ -1,10 +1,9 @@
 <?php
-// index.php - Home landing page
+
 $pageTitle = 'Home';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/header.php';
 
-// Display 3 random doctors from database
 $sql = "SELECT d.id, d.doctor_name, d.bio, d.price_rate, d.rating, d.clinic_location, s.specialty_name
         FROM doctors d
         JOIN specialties s ON d.specialty_id = s.id

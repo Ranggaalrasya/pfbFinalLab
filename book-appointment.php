@@ -1,5 +1,5 @@
 <?php
-// book-appointment.php - Halaman reservasi janji temu dokter untuk Member
+
 $pageTitle = 'Appointment Booking';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -17,7 +17,6 @@ $selectedSlot = trim($_POST['time_slot'] ?? '');
 
 $allDoctors = $conn->query("SELECT id, doctor_name FROM doctors ORDER BY doctor_name ASC");
 
-// Menghitung slot 1 jam yang masih tersedia sesuai jadwal praktek dokter pada hari tersebut
 function getDoctorAvailableSlots($conn, $doctorId, $date) {
     if ($doctorId <= 0 || empty($date)) return [];
 
@@ -60,7 +59,6 @@ function getDoctorAvailableSlots($conn, $doctorId, $date) {
     return array_values(array_diff($allSlots, $bookedSlots));
 }
 
-// Tombol Show Slots diklik
 if (isset($_POST['action']) && $_POST['action'] === 'show_slots') {
     $slotsChecked = true;
     if ($selectedDoctorId <= 0) {
@@ -78,7 +76,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'show_slots') {
     }
 }
 
-// Tombol Book Now diklik
 if (isset($_POST['action']) && $_POST['action'] === 'book_now') {
     if ($selectedDoctorId <= 0) {
         $errors[] = "Please select a doctor.";
@@ -114,7 +111,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'book_now') {
             $errors[] = "Failed to book appointment: " . $conn->error;
         }
     } else {
-        // Pertahankan dropdown slot saat terjadi error agar member tidak perlu klik Show Slots ulang
+
         if ($selectedDoctorId > 0 && !empty($selectedDate) && $selectedDate >= date('Y-m-d')) {
             $availableSlots = getDoctorAvailableSlots($conn, $selectedDoctorId, $selectedDate);
             $slotsChecked = !empty($availableSlots);
@@ -137,7 +134,6 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- KARTU 1: Pilih dokter & tanggal -->
 <div class="form-card">
   <form method="POST" action="book-appointment.php" id="slotsForm" novalidate>
     <div class="form-group">
@@ -165,7 +161,6 @@ require_once __DIR__ . '/includes/header.php';
   </form>
 </div>
 
-<!-- KARTU 2: Dropdown slot jam tersedia -->
 <?php if ($slotsChecked && !empty($availableSlots)): ?>
   <div class="form-card">
     <form method="POST" action="book-appointment.php" id="bookingForm" novalidate>

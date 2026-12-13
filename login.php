@@ -1,5 +1,5 @@
 <?php
-// login.php - User login page (Member and Admin)
+
 $pageTitle = 'Login';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -40,7 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_email'] = $user['email'];
                 $_SESSION['user_role'] = $user['role'];
 
-                // Remember Me cookie valid for 1 week (7 days)
                 if ($remember) {
                     setcookie('dochelp_user_id', (string)$user['id'], time() + (7 * 24 * 60 * 60), "/");
                 }
