@@ -1,23 +1,20 @@
 <?php
-// manage-specialties.php - menu kelola spesialisasi dokter (CRUD lengkap buat admin)
+// manage-specialties.php - Halaman CRUD spesialisasi dokter untuk Admin
 $pageTitle = 'Manage Specialties';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
-// gembok akses: cuma admin yang boleh masuk sini
 requireAdmin();
 
 $errors = [];
 $success = '';
 
-// notifikasi pesan sukses dari hasil aksi sebelumnya (pake pola PRG)
 if (isset($_GET['msg'])) {
-    if ($_GET['msg'] === 'added') $success = "Spesialisasi baru berhasil ditambahkan cuy!";
-    elseif ($_GET['msg'] === 'updated') $success = "Data spesialisasi berhasil diperbarui!";
-    elseif ($_GET['msg'] === 'deleted') $success = "Spesialisasi berhasil dihapus dari sistem.";
+    if ($_GET['msg'] === 'added') $success = "New specialty added successfully!";
+    elseif ($_GET['msg'] === 'updated') $success = "Specialty updated successfully!";
+    elseif ($_GET['msg'] === 'deleted') $success = "Specialty deleted successfully.";
 }
 
-// aksi buat ngehapus data spesialisasi
 if (isset($_GET['delete'])) {
     $delId = intval($_GET['delete']);
     $stmt = $conn->prepare("DELETE FROM specialties WHERE id = ?");
@@ -27,12 +24,11 @@ if (isset($_GET['delete'])) {
         header("Location: manage-specialties.php?msg=deleted");
         exit();
     } else {
-        $errors[] = "Gagal ngehapus spesialisasi: " . $conn->error;
+        $errors[] = "Failed to delete specialty: " . $conn->error;
         $stmt->close();
     }
 }
 
-// cek apakah admin lagi ngeklik tombol edit salah satu spesialisasi
 $editId = intval($_GET['edit'] ?? 0);
 $specialtyName = '';
 
@@ -47,15 +43,14 @@ if ($editId > 0) {
     $stmt->close();
 }
 
-// proses submit form (tambah baru atau update yang udah ada)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $specialtyName = trim($_POST['specialty_name'] ?? '');
     $postEditId = intval($_POST['edit_id'] ?? 0);
+    $editId = $postEditId;
 
     if (empty($specialtyName)) {
-        $errors[] = "Nama spesialisasi jangan dikosongin dong.";
+        $errors[] = "Specialty Name is required.";
     } else {
-        // pastiin nama spesialisasi belum ada kembarannya di database
         if ($postEditId > 0) {
             $stmt = $conn->prepare("SELECT id FROM specialties WHERE specialty_name = ? AND id != ?");
             $stmt->bind_param("si", $specialtyName, $postEditId);
@@ -65,12 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $stmt->execute();
         if ($stmt->get_result()->num_rows > 0) {
-            $errors[] = "Nama spesialisasi ini udah ada di database, bikin nama lain ya.";
+            $errors[] = "This specialty name already exists. Please use a unique name.";
         }
         $stmt->close();
     }
 
-    // kalo validasi aman, eksekusi query update atau insert
     if (empty($errors)) {
         if ($postEditId > 0) {
             $stmt = $conn->prepare("UPDATE specialties SET specialty_name = ? WHERE id = ?");
@@ -90,7 +84,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// tarik semua data spesialisasi buat ditampilin di tabel
 $result = $conn->query("SELECT * FROM specialties ORDER BY id ASC");
 
 require_once __DIR__ . '/includes/header.php';
@@ -98,7 +91,6 @@ require_once __DIR__ . '/includes/header.php';
 
 <h1 class="page-title">Admin - Manage Specialties</h1>
 
-<!-- alert kalo ada kesalahan input -->
 <?php if (!empty($errors)): ?>
   <div class="alert alert-danger">
     <ul style="margin-left: 20px;">
@@ -109,18 +101,17 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- alert sukses -->
 <?php if (!empty($success)): ?>
   <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 
-<!-- form input tambah / edit spesialisasi -->
+<!-- Form tambah / edit spesialisasi -->
 <div class="form-card">
-  <form method="POST" action="manage-specialties.php">
+  <form method="POST" action="manage-specialties.php" novalidate>
     <input type="hidden" name="edit_id" value="<?php echo $editId; ?>">
     <div class="form-group">
       <label for="specialty_name" class="form-label">Specialty Name</label>
-      <input type="text" id="specialty_name" name="specialty_name" class="form-control" 
+      <input type="text" id="specialty_name" name="specialty_name" class="form-control"
              value="<?php echo htmlspecialchars($specialtyName); ?>" required>
     </div>
     <button type="submit" class="btn btn-primary">
@@ -132,7 +123,7 @@ require_once __DIR__ . '/includes/header.php';
   </form>
 </div>
 
-<!-- tabel daftar spesialisasi -->
+<!-- Tabel daftar spesialisasi -->
 <div class="table-container">
   <table class="custom-table">
     <thead>
@@ -151,14 +142,14 @@ require_once __DIR__ . '/includes/header.php';
             <td>
               <div class="table-actions">
                 <a href="manage-specialties.php?edit=<?php echo $row['id']; ?>" class="btn btn-outline btn-sm">Edit</a>
-                <a href="manage-specialties.php?delete=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin mau hapus spesialisasi ini? Semua dokter terkait juga bakal kena lho!');">Delete</a>
+                <a href="manage-specialties.php?delete=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm" data-confirm="Delete this specialty? Associated doctors will also be removed.">Delete</a>
               </div>
             </td>
           </tr>
         <?php endwhile; ?>
       <?php else: ?>
         <tr>
-          <td colspan="3" style="text-align: center; padding: 20px;">Belum ada data spesialisasi nih.</td>
+          <td colspan="3" style="text-align: center; padding: 20px;">No specialties found.</td>
         </tr>
       <?php endif; ?>
     </tbody>

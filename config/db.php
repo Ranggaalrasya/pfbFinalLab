@@ -10,9 +10,9 @@ $dbname = 'dochelp_db';
 // buka koneksi ke database
 $conn = new mysqli($host, $user, $password, $dbname);
 
-// kalo gagal konek, stop script terus tampilin error
+// jika gagal konek, hentikan script dan tampilkan pesan error
 if ($conn->connect_error) {
-    die("Aduh gagal konek ke database nih: " . $conn->connect_error);
+    die("Database connection failed: " . $conn->connect_error);
 }
 
 // set charset biar support huruf apa aja & ga error pas render teks

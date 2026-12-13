@@ -1,21 +1,18 @@
 <?php
-// manage-payments.php - panel verifikasi bukti pembayaran pasien oleh admin
+// manage-payments.php - Panel admin untuk verifikasi bukti pembayaran pasien
 $pageTitle = 'Manage Payments';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
-// akses eksklusif admin
 requireAdmin();
 
 $errors = [];
 $success = '';
 
-// nangkep pesan sukses setelah simpan status (pola PRG)
 if (isset($_GET['msg']) && $_GET['msg'] === 'updated') {
-    $success = "Status verifikasi pembayaran berhasil disimpan cuy!";
+    $success = "Payment status updated successfully!";
 }
 
-// proses saat admin ganti status pembayaran (pending -> approved / rejected)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_payment') {
     $paymentId = intval($_POST['payment_id'] ?? 0);
     $newStatus = trim($_POST['status'] ?? '');
@@ -29,13 +26,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             header("Location: manage-payments.php?msg=updated");
             exit();
         } else {
-            $errors[] = "Gagal memperbarui status verifikasi pembayaran: " . $conn->error;
+            $errors[] = "Failed to update payment status: " . $conn->error;
             $stmt->close();
         }
+    } else {
+        $errors[] = "Invalid payment or status selected.";
     }
 }
 
-// ambil semua data pembayaran dan gabungin sama relasi janji, pasien, & dokter
 $sql = "SELECT p.id AS payment_id, p.amount, p.proof_image, p.status AS payment_status,
                a.id AS appt_id,
                u.name AS patient_name,
@@ -47,12 +45,24 @@ $sql = "SELECT p.id AS payment_id, p.amount, p.proof_image, p.status AS payment_
         ORDER BY p.id DESC";
 $paymentsList = $conn->query($sql);
 
+$payments = [];
+$counts = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
+if ($paymentsList) {
+    while ($row = $paymentsList->fetch_assoc()) {
+        $payments[] = $row;
+        $counts['total']++;
+        $pKey = strtolower($row['payment_status']);
+        if (isset($counts[$pKey])) {
+            $counts[$pKey]++;
+        }
+    }
+}
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <h1 class="page-title">Admin - Payment Verification</h1>
 
-<!-- alert error -->
 <?php if (!empty($errors)): ?>
   <div class="alert alert-danger">
     <ul style="margin-left: 20px;">
@@ -63,12 +73,31 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- alert sukses -->
 <?php if (!empty($success)): ?>
   <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 
-<!-- tabel verifikasi bukti pembayaran -->
+<!-- Ringkasan status verifikasi pembayaran -->
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-card-label">Total Payments</span>
+    <span class="stat-card-value"><?php echo $counts['total']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Pending Review</span>
+    <span class="stat-card-value stat-value-warning"><?php echo $counts['pending']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Approved</span>
+    <span class="stat-card-value stat-value-success"><?php echo $counts['approved']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Rejected</span>
+    <span class="stat-card-value stat-value-danger"><?php echo $counts['rejected']; ?></span>
+  </div>
+</div>
+
+<!-- Tabel verifikasi pembayaran -->
 <div class="table-container">
   <table class="custom-table">
     <thead>
@@ -84,8 +113,8 @@ require_once __DIR__ . '/includes/header.php';
       </tr>
     </thead>
     <tbody>
-      <?php if ($paymentsList && $paymentsList->num_rows > 0): ?>
-        <?php while ($row = $paymentsList->fetch_assoc()): ?>
+      <?php if (!empty($payments)): ?>
+        <?php foreach ($payments as $row): ?>
           <tr>
             <td><?php echo $row['payment_id']; ?></td>
             <td>#<?php echo $row['appt_id']; ?></td>
@@ -93,13 +122,17 @@ require_once __DIR__ . '/includes/header.php';
             <td><?php echo htmlspecialchars($row['doctor_name']); ?></td>
             <td>Rp <?php echo number_format($row['amount'], 0, ',', '.'); ?></td>
             <td>
-              <!-- thumbnail bukti transfer; diklik langsung buka gambar aslinya di tab baru -->
               <?php if (!empty($row['proof_image']) && file_exists(__DIR__ . '/uploads/' . $row['proof_image'])): ?>
-                <a href="uploads/<?php echo htmlspecialchars($row['proof_image']); ?>" target="_blank" title="Klik buat liat ukuran penuh">
-                  <img src="uploads/<?php echo htmlspecialchars($row['proof_image']); ?>" alt="Proof" style="max-height: 80px; max-width: 100px; border-radius: 4px; border: 1px solid #cbd5e1; object-fit: cover;">
+                <?php $proofPath = 'uploads/' . rawurlencode($row['proof_image']); ?>
+                <a href="<?php echo htmlspecialchars($proofPath); ?>"
+                   target="_blank"
+                   rel="noopener"
+                   data-lightbox-src="<?php echo htmlspecialchars($proofPath); ?>"
+                   title="Click to preview payment proof">
+                  <img src="<?php echo htmlspecialchars($proofPath); ?>" alt="Proof" class="proof-thumb">
                 </a>
               <?php else: ?>
-                <span style="color: #94a3b8; font-size: 0.85rem;">Belum ada file bukti</span>
+                <span class="muted-text">No proof uploaded</span>
               <?php endif; ?>
             </td>
             <td>
@@ -108,7 +141,6 @@ require_once __DIR__ . '/includes/header.php';
               </span>
             </td>
             <td>
-              <!-- form cepat update status pembayaran -->
               <form method="POST" action="manage-payments.php" style="display: flex; gap: 8px; align-items: center;">
                 <input type="hidden" name="action" value="update_payment">
                 <input type="hidden" name="payment_id" value="<?php echo $row['payment_id']; ?>">
@@ -121,10 +153,10 @@ require_once __DIR__ . '/includes/header.php';
               </form>
             </td>
           </tr>
-        <?php endwhile; ?>
+        <?php endforeach; ?>
       <?php else: ?>
         <tr>
-          <td colspan="8" style="text-align: center; padding: 20px;">Belum ada transaksi pembayaran yang masuk.</td>
+          <td colspan="8" style="text-align: center; padding: 20px;">No payment records found.</td>
         </tr>
       <?php endif; ?>
     </tbody>

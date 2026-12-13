@@ -1,0 +1,91 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8">
+  <title>DocHelp - Project Documentation (COSC6050)</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #1e293b; margin: 36px; }
+    h1 { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 6px; }
+    h2 { color: #0f172a; margin-top: 22px; }
+    h3 { color: #1e40af; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 10.5pt; }
+    th { background-color: #e2e8f0; color: #0f172a; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }
+    ul { margin: 8px 0 16px 20px; }
+  </style>
+</head>
+<body>
+  <h1>DocHelp &ndash; Online Doctor Appointment &amp; Payment Platform</h1>
+  <p><strong>Course:</strong> COSC6050 &ndash; Programming for Business (Final Lab Project)<br>
+     <strong>Technology Stack:</strong> Pure PHP 8.2.12 (XAMPP), MySQLi, MySQL / MariaDB, HTML5, CSS3, Vanilla JavaScript</p>
+
+  <h2>1. Project Overview &amp; Role Matrix</h2>
+  <p>DocHelp is an all-in-one online doctor appointment booking platform supporting three user roles: <strong>Guest</strong>, <strong>Member</strong>, and <strong>Admin</strong>. All Create, Read, Update, and Delete (CRUD) operations are handled via HTTP requests (<code>GET</code> and <code>POST</code>) with prepared SQL statements and Post-Redirect-Get (PRG) flow.</p>
+
+  <table>
+    <tr>
+      <th>Role</th>
+      <th>Accessible Pages</th>
+      <th>Key Features</th>
+    </tr>
+    <tr>
+      <td>Guest</td>
+      <td><code>index.php</code>, <code>doctors.php</code>, <code>doctor-profile.php</code>, <code>login.php</code>, <code>register.php</code></td>
+      <td>View 3 random doctors on Home, search/filter doctors by name and specialty, inspect doctor profiles &amp; schedules, register with validation + salted bcrypt hashing, login with 1-week Remember Me cookie.</td>
+    </tr>
+    <tr>
+      <td>Member</td>
+      <td>All Guest view pages + <code>book-appointment.php</code>, <code>payment.php</code>, <code>dashboard.php</code>, <code>logout.php</code></td>
+      <td>Check real-time hourly slots within a doctor's daily shift, book appointments (excluding past dates and already-booked slots), upload <code>.jpg</code>/<code>.png</code> payment proof, and monitor consultation &amp; payment status.</td>
+    </tr>
+    <tr>
+      <td>Admin</td>
+      <td><code>index.php</code>, <code>doctors.php</code>, <code>doctor-profile.php</code>, <code>manage-specialties.php</code>, <code>manage-doctors.php</code>, <code>manage-appointments.php</code>, <code>manage-payments.php</code>, <code>logout.php</code></td>
+      <td>Full CRUD for specialties and doctors (including Monday&ndash;Sunday weekly schedules), update or delete appointments, and approve/reject uploaded payment proofs.</td>
+    </tr>
+  </table>
+
+  <h2>2. Database Setup &amp; Seeded Accounts</h2>
+  <p>Import <code>dochelp.sql</code> via phpMyAdmin or MySQL CLI. It creates database <code>dochelp_db</code> containing all 6 ERD tables (<code>users</code>, <code>specialties</code>, <code>doctors</code>, <code>schedules</code>, <code>appointments</code>, <code>payments</code>) and pre-populated records (5 doctors across 5 specialties, weekly schedules, sample appointments, and a sample payment record).</p>
+  <table>
+    <tr>
+      <th>Role</th>
+      <th>Email</th>
+      <th>Password</th>
+    </tr>
+    <tr>
+      <td>Admin</td>
+      <td><code>admin@gmail.com</code></td>
+      <td><code>password123</code></td>
+    </tr>
+    <tr>
+      <td>Member</td>
+      <td><code>devon@gmail.com</code></td>
+      <td><code>password123</code></td>
+    </tr>
+  </table>
+
+  <h2>3. Reference Links of Additional Files &amp; External Assets</h2>
+  <ul>
+    <li><strong>Sample Payment Receipt Image:</strong> <code>uploads/sample_receipt.jpg</code> (local sample receipt image stored in <code>uploads/</code> for seeded payment #2 in <code>manage-payments.php</code>).</li>
+    <li><strong>Web Typography (Google Fonts &ndash; Plus Jakarta Sans):</strong> <a href="https://fonts.google.com/specimen/Plus+Jakarta+Sans">https://fonts.google.com/specimen/Plus+Jakarta+Sans</a> (loaded in <code>includes/header.php</code> with system-ui fallback).</li>
+    <li><strong>Inline Vector Icon (SVG):</strong> Custom medical-cross brand icon authored directly inline in <code>includes/header.php</code> (no external image file required).</li>
+    <li><strong>Database SQL File:</strong> <code>dochelp.sql</code> (contains full <code>CREATE TABLE</code> schema and <code>INSERT</code> seed statements).</li>
+  </ul>
+
+  <h2>4. Hidden Creativities &amp; Bonus Style Points Implemented</h2>
+  <ul>
+    <li><strong>Dark / Light Mode Toggle with Persistence:</strong> Implemented via CSS custom properties (<code>[data-theme="dark"]</code> in <code>style.css</code>), navbar toggle button in <code>includes/header.php</code>, and <code>localStorage</code> persistence with anti-FOUC initialization before first paint.</li>
+    <li><strong>Sticky Glassmorphic Navbar &amp; Brand Iconography:</strong> Sticky translucent navigation header with active route highlighting and inline medical-cross SVG icon.</li>
+    <li><strong>Live Database Statistics &amp; Summary Cards:</strong> Dynamic counts queried directly from MySQL on the Home hero banner (<code>index.php</code>), Patient Dashboard (<code>dashboard.php</code>), Manage Appointments (<code>manage-appointments.php</code>), and Manage Payments (<code>manage-payments.php</code>).</li>
+    <li><strong>Payment Proof Lightbox Modal:</strong> Clicking any receipt thumbnail in <code>manage-payments.php</code> opens an interactive lightbox modal (<code>#lightboxModal</code>) with full-image link and keyboard <code>Esc</code> support.</li>
+    <li><strong>Custom Delete Confirmation Modal:</strong> Styled confirmation modal (<code>#confirmModal</code>) replacing native browser alerts across all admin delete actions.</li>
+    <li><strong>Real-Time Password Strength Meter &amp; Visibility Toggle:</strong> Non-blocking password strength indicator and live password-match hint on <code>register.php</code>, plus Show/Hide password toggles on <code>login.php</code> and <code>register.php</code>.</li>
+    <li><strong>Instant Payment Proof Preview &amp; Grand Total Quick-Fill:</strong> Client-side <code>FileReader</code> preview before upload and a one-click <em>Use Grand Total</em> helper button on <code>payment.php</code>.</li>
+    <li><strong>Today's Shift Highlight:</strong> Automatically highlights today's weekday row with a <code>Today</code> badge on <code>doctor-profile.php</code>.</li>
+    <li><strong>Animated Dismissible Alerts:</strong> Slide-in success and validation error banners equipped with a dismiss (<code>&times;</code>) button via <code>script.js</code>.</li>
+  </ul>
+</body>
+</html>

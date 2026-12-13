@@ -1,22 +1,19 @@
 <?php
-// manage-appointments.php - panel kontrol admin buat ngeliat dan ngubah status janji temu pasien
+// manage-appointments.php - Panel admin untuk melihat dan mengubah status janji temu pasien
 $pageTitle = 'Manage Appointments';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
-// kunci buat admin doang
 requireAdmin();
 
 $errors = [];
 $success = '';
 
-// nangkep pesan sukses setelah aksi (pola PRG)
 if (isset($_GET['msg'])) {
-    if ($_GET['msg'] === 'updated') $success = "Status janji temu berhasil diupdate!";
-    elseif ($_GET['msg'] === 'deleted') $success = "Data janji temu berhasil dihapus dari sistem.";
+    if ($_GET['msg'] === 'updated') $success = "Appointment status updated successfully!";
+    elseif ($_GET['msg'] === 'deleted') $success = "Appointment record deleted successfully.";
 }
 
-// proses update status janji temu (Waiting -> Completed / Canceled)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status') {
     $apptId = intval($_POST['appointment_id'] ?? 0);
     $newStatus = trim($_POST['status'] ?? '');
@@ -30,13 +27,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             header("Location: manage-appointments.php?msg=updated");
             exit();
         } else {
-            $errors[] = "Gagal ngeupdate status janji temu: " . $conn->error;
+            $errors[] = "Failed to update appointment status: " . $conn->error;
             $stmt->close();
         }
+    } else {
+        $errors[] = "Invalid appointment or status selected.";
     }
 }
 
-// proses hapus data janji temu
 if (isset($_GET['delete'])) {
     $delId = intval($_GET['delete']);
     $stmt = $conn->prepare("DELETE FROM appointments WHERE id = ?");
@@ -46,12 +44,11 @@ if (isset($_GET['delete'])) {
         header("Location: manage-appointments.php?msg=deleted");
         exit();
     } else {
-        $errors[] = "Gagal ngehapus janji temu: " . $conn->error;
+        $errors[] = "Failed to delete appointment: " . $conn->error;
         $stmt->close();
     }
 }
 
-// ambil seluruh data booking pasien, gabungin sama nama pasien & nama dokter
 $sql = "SELECT a.id, a.appointment_date, a.time_slot, a.status,
                u.name AS patient_name,
                d.doctor_name
@@ -61,12 +58,24 @@ $sql = "SELECT a.id, a.appointment_date, a.time_slot, a.status,
         ORDER BY a.appointment_date DESC, a.time_slot DESC";
 $appointmentsList = $conn->query($sql);
 
+$appointments = [];
+$counts = ['total' => 0, 'waiting' => 0, 'completed' => 0, 'canceled' => 0];
+if ($appointmentsList) {
+    while ($row = $appointmentsList->fetch_assoc()) {
+        $appointments[] = $row;
+        $counts['total']++;
+        $stKey = strtolower($row['status']);
+        if (isset($counts[$stKey])) {
+            $counts[$stKey]++;
+        }
+    }
+}
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <h1 class="page-title">Admin - Appointment List</h1>
 
-<!-- alert error -->
 <?php if (!empty($errors)): ?>
   <div class="alert alert-danger">
     <ul style="margin-left: 20px;">
@@ -77,12 +86,31 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- alert sukses -->
 <?php if (!empty($success)): ?>
   <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 
-<!-- tabel rekap semua booking janji temu -->
+<!-- Ringkasan status seluruh appointment -->
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-card-label">Total Appointments</span>
+    <span class="stat-card-value"><?php echo $counts['total']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Waiting</span>
+    <span class="stat-card-value stat-value-warning"><?php echo $counts['waiting']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Completed</span>
+    <span class="stat-card-value stat-value-success"><?php echo $counts['completed']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Canceled</span>
+    <span class="stat-card-value stat-value-danger"><?php echo $counts['canceled']; ?></span>
+  </div>
+</div>
+
+<!-- Tabel appointment -->
 <div class="table-container">
   <table class="custom-table">
     <thead>
@@ -97,8 +125,8 @@ require_once __DIR__ . '/includes/header.php';
       </tr>
     </thead>
     <tbody>
-      <?php if ($appointmentsList && $appointmentsList->num_rows > 0): ?>
-        <?php while ($row = $appointmentsList->fetch_assoc()): ?>
+      <?php if (!empty($appointments)): ?>
+        <?php foreach ($appointments as $row): ?>
           <tr>
             <td><?php echo $row['id']; ?></td>
             <td><?php echo htmlspecialchars($row['patient_name']); ?></td>
@@ -111,7 +139,6 @@ require_once __DIR__ . '/includes/header.php';
               </span>
             </td>
             <td>
-              <!-- form cepat buat ganti status atau hapus langsung dari tabel -->
               <form method="POST" action="manage-appointments.php" style="display: flex; gap: 8px; align-items: center;">
                 <input type="hidden" name="action" value="update_status">
                 <input type="hidden" name="appointment_id" value="<?php echo $row['id']; ?>">
@@ -121,14 +148,14 @@ require_once __DIR__ . '/includes/header.php';
                   <option value="Canceled" <?php echo $row['status'] === 'Canceled' ? 'selected' : ''; ?>>Canceled</option>
                 </select>
                 <button type="submit" class="btn btn-primary btn-sm">Update</button>
-                <a href="manage-appointments.php?delete=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin mau hapus data janji temu ini?');">Delete</a>
+                <a href="manage-appointments.php?delete=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm" data-confirm="Delete this appointment record permanently?">Delete</a>
               </form>
             </td>
           </tr>
-        <?php endwhile; ?>
+        <?php endforeach; ?>
       <?php else: ?>
         <tr>
-          <td colspan="7" style="text-align: center; padding: 20px;">Belum ada bookingan janji temu nih.</td>
+          <td colspan="7" style="text-align: center; padding: 20px;">No appointments booked yet.</td>
         </tr>
       <?php endif; ?>
     </tbody>

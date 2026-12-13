@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Jakarta');
 // includes/auth.php
 // ini file sakti buat ngurusin session, cookie "remember me", sama ngejagain halaman biar ga sembarang orang bisa masuk
 

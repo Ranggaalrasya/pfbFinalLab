@@ -1,10 +1,9 @@
 <?php
-// payment.php - halaman pembayaran dan upload bukti transfer buat member
+// payment.php - Halaman pembayaran dan upload bukti transfer untuk Member
 $pageTitle = 'Payment Page';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
-// cuma member yang punya janji temu yang boleh bayar
 requireMember();
 
 $memberId = $_SESSION['user_id'];
@@ -15,7 +14,7 @@ if ($appointmentId <= 0) {
     exit();
 }
 
-// ambil data janji temu & dokter, sekalian pastiin ini beneran janji miliknya si user
+// Ambil data janji temu & dokter, pastikan milik member yang login
 $stmt = $conn->prepare("SELECT a.id, a.user_id, a.appointment_date, a.time_slot, a.status,
                                d.doctor_name, d.price_rate,
                                p.id AS payment_id, p.amount, p.proof_image, p.status AS payment_status
@@ -28,7 +27,10 @@ $stmt->execute();
 $res = $stmt->get_result();
 
 if (!$res || $res->num_rows === 0) {
-    echo "<p>Janji temu ga ketemu atau kamu ga punya akses ke data ini.</p>";
+    $stmt->close();
+    require_once __DIR__ . '/includes/header.php';
+    echo '<h1 class="page-title">Payment Page</h1>';
+    echo '<div class="alert alert-danger">Appointment not found or you do not have permission to view this payment. <a href="dashboard.php">Back to Patient Dashboard</a></div>';
     require_once __DIR__ . '/includes/footer.php';
     exit();
 }
@@ -36,31 +38,30 @@ if (!$res || $res->num_rows === 0) {
 $appt = $res->fetch_assoc();
 $stmt->close();
 
-// rincian biaya: tarif dokter + biaya admin platform Rp 10.000
 $consultationFee = floatval($appt['price_rate']);
 $adminFee = 10000;
 $grandTotal = $consultationFee + $adminFee;
 
 $errors = [];
 
-// proses saat member upload bukti pembayaran
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $transferAmount = trim($_POST['transfer_amount'] ?? '');
-    
-    // validasi jumlah transfer
+
+    // Validasi Transfer Amount: wajib diisi, numerik, dan lebih dari 0
     if ($transferAmount === '') {
-        $errors[] = "Jumlah transfer jangan dikosongin ya.";
+        $errors[] = "Transfer Amount is required.";
     } elseif (!is_numeric($transferAmount)) {
-        $errors[] = "Jumlah transfer wajib angka murni bro.";
+        $errors[] = "Transfer Amount must be numeric.";
+    } elseif (floatval($transferAmount) <= 0) {
+        $errors[] = "Transfer Amount must be greater than 0.";
     }
 
-    // validasi file bukti transfer yang di-upload
+    // Validasi Upload Payment Proof: wajib diisi dan hanya .jpg / .png
     $uploadedFileName = '';
     if (!isset($_FILES['proof_image']) || $_FILES['proof_image']['error'] === UPLOAD_ERR_NO_FILE) {
         if (empty($appt['proof_image'])) {
-            $errors[] = "Bukti transfer (Payment Proof) wajib di-upload.";
+            $errors[] = "Payment Proof file is required.";
         } else {
-            // kalo ga upload baru, pertahankan gambar bukti yang udah ada
             $uploadedFileName = $appt['proof_image'];
         }
     } else {
@@ -68,54 +69,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $allowedExtensions = ['jpg', 'jpeg', 'png'];
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
-        // pastikan ekstensinya cuma .jpg, .jpeg, atau .png sesuai soal
         if (!in_array($ext, $allowedExtensions)) {
-            $errors[] = "Format file bukti pembayaran cuma boleh .jpg atau .png ya.";
+            $errors[] = "Payment Proof must be a .jpg or .png file.";
         } elseif ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = "Ada masalah waktu proses upload gambar bukti.";
+            $errors[] = "An error occurred while uploading the payment proof file.";
         } else {
-            // bikin nama file unik pake prefix + id appointment + timestamp
             $newFileName = 'proof_' . $appointmentId . '_' . time() . '.' . $ext;
             $uploadTarget = __DIR__ . '/uploads/' . $newFileName;
             if (move_uploaded_file($file['tmp_name'], $uploadTarget)) {
                 $uploadedFileName = $newFileName;
             } else {
-                $errors[] = "Gagal mindahin file upload ke folder penyimpanan.";
+                $errors[] = "Failed to save uploaded file to the uploads directory.";
             }
         }
     }
 
-    // kalo ga ada error, simpen / perbarui pembayaran di database
     if (empty($errors)) {
         $amountFloat = floatval($transferAmount);
         $status = 'pending';
 
         if (!empty($appt['payment_id'])) {
-            // update data pembayaran yang udah ada
             $stmtUp = $conn->prepare("UPDATE payments SET amount = ?, proof_image = ?, status = ? WHERE id = ?");
             $stmtUp->bind_param("dssi", $amountFloat, $uploadedFileName, $status, $appt['payment_id']);
             $stmtUp->execute();
             $stmtUp->close();
         } else {
-            // masukin data pembayaran baru
             $stmtIn = $conn->prepare("INSERT INTO payments (appointment_id, amount, proof_image, status) VALUES (?, ?, ?, ?)");
             $stmtIn->bind_param("idss", $appointmentId, $amountFloat, $uploadedFileName, $status);
             $stmtIn->execute();
             $stmtIn->close();
         }
 
-        // redirect ke dashboard pasien dengan notifikasi sukses
         header("Location: dashboard.php?msg=payment_submitted");
         exit();
     }
 }
+
+$amountInputValue = $_POST['transfer_amount'] ?? ($appt['amount'] ?? '');
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <h1 class="page-title">Payment Page</h1>
 
-<!-- kalo ada inputan yang salah -->
 <?php if (!empty($errors)): ?>
   <div class="alert alert-danger">
     <ul style="margin-left: 20px;">
@@ -126,7 +122,7 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- KARTU 1: ringkasan rincian biaya (Fee Review) -->
+<!-- KARTU 1: Fee Review -->
 <div class="card" style="margin-bottom: 24px;">
   <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 16px;">Fee Review</h2>
   <p class="card-info"><strong>Doctor:</strong> <?php echo htmlspecialchars($appt['doctor_name']); ?></p>
@@ -135,23 +131,27 @@ require_once __DIR__ . '/includes/header.php';
   <p class="card-info" style="font-size: 1.1rem; margin-top: 10px;"><strong>Grand Total:</strong> Rp <?php echo number_format($grandTotal, 0, ',', '.'); ?></p>
 </div>
 
-<!-- KARTU 2: form input transfer & upload struk transfer -->
+<!-- KARTU 2: Form transfer & upload bukti -->
 <div class="form-card">
-  <form method="POST" action="payment.php" enctype="multipart/form-data">
+  <form method="POST" action="payment.php" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="appointment_id" value="<?php echo $appointmentId; ?>">
 
     <div class="form-group">
       <label for="transfer_amount" class="form-label">Transfer Amount</label>
-      <input type="text" id="transfer_amount" name="transfer_amount" class="form-control" 
-             value="<?php echo htmlspecialchars($_POST['transfer_amount'] ?? ($appt['amount'] ?? $grandTotal)); ?>" required>
+      <div class="input-with-action">
+        <input type="text" id="transfer_amount" name="transfer_amount" class="form-control"
+               placeholder="<?php echo intval($grandTotal); ?>"
+               value="<?php echo htmlspecialchars((string)$amountInputValue); ?>" required>
+        <button type="button" id="fillGrandTotalBtn" class="btn btn-outline btn-sm" data-grand-total="<?php echo intval($grandTotal); ?>">Use Grand Total</button>
+      </div>
     </div>
 
     <div class="form-group">
       <label for="proof_image" class="form-label">Upload Payment Proof (.jpg / .png)</label>
       <input type="file" id="proof_image" name="proof_image" class="form-control" accept=".jpg,.jpeg,.png">
       <?php if (!empty($appt['proof_image'])): ?>
-        <p style="font-size: 0.85rem; color: #64748b; margin-top: 6px;">
-          Bukti yang udah di-upload sebelumnya: <strong><?php echo htmlspecialchars($appt['proof_image']); ?></strong>
+        <p class="field-hint">
+          Previously uploaded proof: <strong><?php echo htmlspecialchars($appt['proof_image']); ?></strong>
         </p>
       <?php endif; ?>
     </div>

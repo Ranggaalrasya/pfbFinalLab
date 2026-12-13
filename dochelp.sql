@@ -107,7 +107,9 @@ INSERT INTO `specialties` (`id`, `specialty_name`) VALUES
 INSERT INTO `doctors` (`id`, `doctor_name`, `specialty_id`, `bio`, `price_rate`, `rating`, `clinic_location`) VALUES
 (1, 'Alex', 1, 'I can take care of anything!', 50000, 5.0, 'Tangerang'),
 (2, 'Theola', 2, 'I can fix teeth!', 100000, 4.5, 'Sunib'),
-(3, 'Howard', 3, 'Experienced pediatrician caring for children of all ages.', 150000, 4.0, 'Batam');
+(3, 'Howard', 3, 'Experienced pediatrician caring for children of all ages.', 150000, 4.0, 'Batam'),
+(4, 'Clara', 4, 'Specialist in cardiovascular diagnostics and preventive heart care.', 200000, 4.8, 'Jakarta'),
+(5, 'Ryan', 5, 'Board-certified dermatologist for clinical and aesthetic skin treatments.', 125000, 4.7, 'Bandung');
 
 -- jadwal praktek mingguan dokter
 -- dokter Alex: Senin, Rabu, Jumat
@@ -127,6 +129,18 @@ INSERT INTO `schedules` (`doctor_id`, `day_of_week`, `start_time`, `end_time`) V
 (3, 'Monday', '10:00:00', '16:00:00'),
 (3, 'Tuesday', '10:00:00', '16:00:00'),
 (3, 'Thursday', '10:00:00', '16:00:00');
+
+-- dokter Clara: Senin, Rabu, Sabtu
+INSERT INTO `schedules` (`doctor_id`, `day_of_week`, `start_time`, `end_time`) VALUES
+(4, 'Monday', '09:00:00', '15:00:00'),
+(4, 'Wednesday', '09:00:00', '15:00:00'),
+(4, 'Saturday', '09:00:00', '15:00:00');
+
+-- dokter Ryan: Selasa, Kamis, Jumat
+INSERT INTO `schedules` (`doctor_id`, `day_of_week`, `start_time`, `end_time`) VALUES
+(5, 'Tuesday', '10:00:00', '16:00:00'),
+(5, 'Thursday', '10:00:00', '16:00:00'),
+(5, 'Friday', '10:00:00', '16:00:00');
 
 -- data janji temu contoh buat pasien devon (cocok sama screenshot di soal)
 INSERT INTO `appointments` (`id`, `user_id`, `doctor_id`, `appointment_date`, `time_slot`, `status`) VALUES

@@ -1,10 +1,9 @@
 <?php
-// register.php - halaman registrasi akun baru (khusus calon member DocHelp)
+// register.php - Halaman registrasi akun baru untuk calon member DocHelp
 $pageTitle = 'Register';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
-// kalo udah login ya ngapain daftar lagi kan, cus balikin ke index
 if (isLoggedIn()) {
     header("Location: index.php");
     exit();
@@ -15,7 +14,6 @@ $username = '';
 $email = '';
 $phone = '';
 
-// proses form saat tombol register ditekan
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -23,60 +21,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
-    // 1. Cek username: wajib isi, ga boleh ada angka/simbol aneh, dan harus unik
+    // 1. Validasi Username: wajib diisi, hanya huruf (letters only), dan harus unik
     if (empty($username)) {
-        $errors[] = "Username jangan dikosongin ya.";
-    } elseif (!preg_match('/^[a-zA-Z\s]+$/', $username)) {
-        $errors[] = "Username cuma boleh pake huruf dan spasi aja bro.";
+        $errors[] = "Username is required.";
+    } elseif (!preg_match('/^[a-zA-Z]+$/', $username)) {
+        $errors[] = "Username must only contain letters (A-Z, a-z).";
     } else {
         $stmt = $conn->prepare("SELECT id FROM users WHERE name = ?");
         $stmt->bind_param("s", $username);
         $stmt->execute();
         if ($stmt->get_result()->num_rows > 0) {
-            $errors[] = "Username ini udah kepake orang lain, cari nama lain yuk.";
+            $errors[] = "Username is already taken. Please choose another one.";
         }
         $stmt->close();
     }
 
-    // 2. Cek email: format valid, wajib domain @gmail.com, dan belum pernah dipake
+    // 2. Validasi Email: wajib diisi, format valid, harus @gmail.com, dan unik
     if (empty($email)) {
-        $errors[] = "Email wajib diisi.";
+        $errors[] = "Email is required.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($email), '@gmail.com')) {
-        $errors[] = "Email harus beneran valid dan wajib berakhiran @gmail.com ya.";
+        $errors[] = "Email must be valid and end with @gmail.com.";
     } else {
         $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
         $stmt->bind_param("s", $email);
         $stmt->execute();
         if ($stmt->get_result()->num_rows > 0) {
-            $errors[] = "Email ini udah kedaftar sebelumnya, coba pake email lain.";
+            $errors[] = "Email is already registered. Please use another email.";
         }
         $stmt->close();
     }
 
-    // 3. Cek nomor HP: wajib angka murni, panjang 10 sampe 13 digit
+    // 3. Validasi Phone Number: wajib diisi, hanya angka, panjang 10 - 13 digit
     if (empty($phone)) {
-        $errors[] = "Nomor handphone jangan lupa diisi.";
+        $errors[] = "Phone number is required.";
     } elseif (!ctype_digit($phone)) {
-        $errors[] = "Nomor HP isinya cuma boleh angka aja, ga pake strip (-).";
+        $errors[] = "Phone number must contain only numbers.";
     } elseif (strlen($phone) < 10 || strlen($phone) > 13) {
-        $errors[] = "Nomor HP panjangnya harus antara 10 sampe 13 digit ya.";
+        $errors[] = "Phone number must be between 10 and 13 digits.";
     }
 
-    // 4. Cek password: minimal 8 karakter biar aman
+    // 4. Validasi Password: wajib diisi, minimal 8 karakter
     if (empty($password)) {
-        $errors[] = "Password jangan lupa diisi.";
+        $errors[] = "Password is required.";
     } elseif (strlen($password) < 8) {
-        $errors[] = "Password minimal harus 8 karakter ya bro.";
+        $errors[] = "Password must be at least 8 characters long.";
     }
 
-    // 5. Cek konfirmasi password: harus cocok persis sama password di atas
+    // 5. Validasi Confirm Password: harus sama dengan Password
     if ($password !== $confirm_password) {
-        $errors[] = "Konfirmasi password beda nih sama password utamanya.";
+        $errors[] = "Confirm Password must match the Password.";
     }
 
-    // kalo semua validasi lolos tanpa drama error, simpen ke database!
+    // Simpan ke database dengan salted bcrypt hash jika semua validasi lolos
     if (empty($errors)) {
-        // enkripsi password pake bcrypt (udah otomatis ada salt aman bawaan PHP)
         $hashed_password = password_hash($password, PASSWORD_BCRYPT);
         $role = 'Member';
 
@@ -85,11 +82,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($stmt->execute()) {
             $stmt->close();
-            // sukses daftar, arahin langsung ke halaman login
             header("Location: login.php?registered=1");
             exit();
         } else {
-            $errors[] = "Waduh gagal nyimpen ke database: " . $conn->error;
+            $errors[] = "Failed to save account to database: " . $conn->error;
         }
     }
 }
@@ -99,7 +95,6 @@ require_once __DIR__ . '/includes/header.php';
 
 <h1 class="page-title">Register</h1>
 
-<!-- kalo ada inputan yang ga sesuai kriteria, jejerin error-nya di sini -->
 <?php if (!empty($errors)): ?>
   <div class="alert alert-danger">
     <ul style="margin-left: 20px;">
@@ -110,12 +105,11 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 <?php endif; ?>
 
-<!-- kartu form pendaftaran -->
 <div class="form-card">
-  <form method="POST" action="register.php">
+  <form method="POST" action="register.php" novalidate>
     <div class="form-group">
       <label for="username" class="form-label">Username</label>
-      <input type="text" id="username" name="username" class="form-control" value="<?php echo htmlspecialchars($username); ?>" required>
+      <input type="text" id="username" name="username" class="form-control" value="<?php echo htmlspecialchars($username); ?>" placeholder="Letters only (e.g. devon)" required>
     </div>
 
     <div class="form-group">
@@ -130,12 +124,23 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="form-group">
       <label for="password" class="form-label">Password</label>
-      <input type="password" id="password" name="password" class="form-control" minlength="8" required>
+      <div class="password-wrapper">
+        <input type="password" id="password" name="password" class="form-control" minlength="8" required>
+        <button type="button" class="password-toggle" data-target="password" aria-label="Show or hide password">Show</button>
+      </div>
+      <div id="passwordStrength" class="password-strength" hidden>
+        <div class="password-strength-bar"><span id="passwordStrengthFill"></span></div>
+        <small id="passwordStrengthText" class="password-hint"></small>
+      </div>
     </div>
 
     <div class="form-group">
       <label for="confirm_password" class="form-label">Confirm Password</label>
-      <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="8" required>
+      <div class="password-wrapper">
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="8" required>
+        <button type="button" class="password-toggle" data-target="confirm_password" aria-label="Show or hide confirm password">Show</button>
+      </div>
+      <small id="passwordMatchHint" class="password-hint"></small>
     </div>
 
     <button type="submit" class="btn btn-primary">Register</button>

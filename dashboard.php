@@ -1,15 +1,13 @@
 <?php
-// dashboard.php - dashboard pasien buat mantau status janji temu dan status pembayaran
+// dashboard.php - Dashboard pasien untuk melihat riwayat janji temu dan status pembayaran
 $pageTitle = 'Patient Dashboard';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
-// cuma member yang boleh buka dashboard pasien ini
 requireMember();
 
 $memberId = $_SESSION['user_id'];
 
-// ambil seluruh riwayat appointment punya member yang lagi login, gabungin sama dokter & status pembayaran
 $sql = "SELECT a.id AS appt_id, a.appointment_date, a.time_slot, a.status AS consultation_status,
                d.doctor_name,
                p.id AS payment_id, p.status AS payment_status
@@ -24,17 +22,54 @@ $stmt->bind_param("i", $memberId);
 $stmt->execute();
 $result = $stmt->get_result();
 
+$appointments = [];
+$summary = [
+    'total' => 0,
+    'waiting' => 0,
+    'unpaid_or_pending' => 0
+];
+
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $appointments[] = $row;
+        $summary['total']++;
+        if (strtolower($row['consultation_status']) === 'waiting') {
+            $summary['waiting']++;
+        }
+        $pStatus = strtolower($row['payment_status'] ?? '');
+        if ($pStatus === '' || $pStatus === 'pending' || $pStatus === 'rejected') {
+            $summary['unpaid_or_pending']++;
+        }
+    }
+}
+$stmt->close();
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <h1 class="page-title">Patient Dashboard</h1>
 
-<!-- alert konfirmasi kalo baru aja beres upload struk pembayaran -->
 <?php if (isset($_GET['msg']) && $_GET['msg'] === 'payment_submitted'): ?>
-  <div class="alert alert-success">Pembayaran berhasil dikirim! Admin kita bakal ngecek dan verifikasi struk kamu secepatnya ya.</div>
+  <div class="alert alert-success">Payment info submitted successfully! Our admin will review and verify your payment proof shortly.</div>
 <?php endif; ?>
 
-<!-- tabel rangkuman janji temu pasien -->
+<!-- Ringkasan status janji temu member -->
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-card-label">Total Appointments</span>
+    <span class="stat-card-value"><?php echo $summary['total']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Active / Waiting</span>
+    <span class="stat-card-value stat-value-warning"><?php echo $summary['waiting']; ?></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card-label">Pending / Unpaid</span>
+    <span class="stat-card-value stat-value-primary"><?php echo $summary['unpaid_or_pending']; ?></span>
+  </div>
+</div>
+
+<!-- Tabel daftar janji temu pasien -->
 <div class="table-container">
   <table class="custom-table">
     <thead>
@@ -48,10 +83,9 @@ require_once __DIR__ . '/includes/header.php';
       </tr>
     </thead>
     <tbody>
-      <?php if ($result && $result->num_rows > 0): ?>
-        <?php while ($row = $result->fetch_assoc()): ?>
-          <?php 
-            // cek status bayar: kalo belum ada record pembayaran, kasih label "Not Paid"
+      <?php if (!empty($appointments)): ?>
+        <?php foreach ($appointments as $row): ?>
+          <?php
             $payStatus = !empty($row['payment_status']) ? htmlspecialchars($row['payment_status']) : 'Not Paid';
             $badgeClass = 'badge-' . strtolower(str_replace(' ', '', $payStatus));
           ?>
@@ -70,23 +104,21 @@ require_once __DIR__ . '/includes/header.php';
               </span>
             </td>
             <td>
-              <!-- tombol buat bayar atau re-upload bukti transfer -->
               <a href="payment.php?appointment_id=<?php echo $row['appt_id']; ?>" class="btn btn-outline btn-sm">
                 Pay / Update Proof
               </a>
             </td>
           </tr>
-        <?php endwhile; ?>
+        <?php endforeach; ?>
       <?php else: ?>
         <tr>
-          <td colspan="6" style="text-align: center; padding: 24px;">Kamu belum punya janji temu sama sekali nih. <a href="book-appointment.php">Yuk bikin janji sekarang</a>.</td>
+          <td colspan="6" style="text-align: center; padding: 24px;">
+            You have no appointments yet. <a href="book-appointment.php">Book an appointment now</a>.
+          </td>
         </tr>
       <?php endif; ?>
     </tbody>
   </table>
 </div>
 
-<?php 
-$stmt->close();
-require_once __DIR__ . '/includes/footer.php'; 
-?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
